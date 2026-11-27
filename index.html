@@ -1,24 +1,482 @@
 <!DOCTYPE html>
-<html lang="uk">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+<html lang="uk" data-base="dark" data-color="blue" data-tinted="false">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
   <title>Розклад уроків — 10-Г клас</title>
+  <script>
+    (function () {
+      const bases = ["dark", "white"];
+      const colors = ["mono", "blue", "red", "green", "purple", "yellow", "pink", "orange"];
+      let base = "dark";
+      let color = "blue";
+      let tinted = false;
+
+      try {
+        const rawV2 = localStorage.getItem("schedule_theme_v2");
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (bases.includes(parsed.base)) base = parsed.base;
+          if (colors.includes(parsed.color)) color = parsed.color;
+          tinted = Boolean(parsed.tinted);
+        } else {
+          const legacy = localStorage.getItem("schedule_theme");
+          if (legacy === "white") {
+            base = "white";
+            color = "blue";
+          } else if (colors.includes(legacy)) {
+            base = "dark";
+            color = legacy;
+            tinted = true;
+          }
+        }
+      } catch (_) {}
+
+      const root = document.documentElement;
+      root.setAttribute("data-base", base);
+      root.setAttribute("data-color", color);
+      root.setAttribute("data-tinted", String(tinted));
+    })();
+  </script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273449;
-      --border: #334155;
+    /* Base: Dark (Neutral Charcoal/Slate) */
+    :root,
+    [data-base="dark"] {
+      color-scheme: dark;
+      --bg: #0e1015;
+      --surface: #161922;
+      --surface-2: #1f2430;
+      --surface-hover: #2a3040;
+      --hero-bg: linear-gradient(145deg, #191d28, #12151d);
+      --item-bg: rgba(14, 16, 21, 0.55);
+      --border: #2e3546;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --text-soft: #cbd5e1;
+      --muted: #9ca3af;
+      --progress-bg: rgba(255, 255, 255, 0.08);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
       --green: #10b981;
       --amber: #f59e0b;
       --purple: #a855f7;
+      --live-text: #34d399;
+      --live-bg: rgba(16, 185, 129, 0.15);
+      --live-border: rgba(16, 185, 129, 0.3);
+      --break-text: #fbbf24;
+      --break-bg: rgba(245, 158, 11, 0.15);
+      --break-border: rgba(245, 158, 11, 0.3);
+      --idle-text: #cbd5e1;
+      --idle-bg: rgba(148, 163, 184, 0.15);
+      --idle-border: rgba(148, 163, 184, 0.25);
+      --tag-znam-bg: rgba(168, 85, 247, 0.2);
+      --tag-znam-text: #d8b4fe;
       --radius: 16px;
+    }
+
+    /* Base: White (Clean Light) */
+    [data-base="white"] {
+      color-scheme: light;
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --hero-bg: linear-gradient(145deg, #ffffff, #f8fafc);
+      --item-bg: #f8fafc;
+      --border: #d1d5db;
+      --text: #111827;
+      --text-soft: #334155;
+      --muted: #4b5563;
+      --progress-bg: rgba(15, 23, 42, 0.1);
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --purple: #9333ea;
+      --live-text: #047857;
+      --live-bg: rgba(16, 185, 129, 0.14);
+      --live-border: rgba(16, 185, 129, 0.35);
+      --break-text: #b45309;
+      --break-bg: rgba(245, 158, 11, 0.15);
+      --break-border: rgba(245, 158, 11, 0.35);
+      --idle-text: #475569;
+      --idle-bg: rgba(100, 116, 139, 0.12);
+      --idle-border: rgba(100, 116, 139, 0.25);
+      --tag-znam-bg: rgba(147, 51, 234, 0.12);
+      --tag-znam-text: #7e22ce;
+    }
+
+    /* Accent Colors for Dark Base */
+    [data-base="dark"][data-color="mono"] {
+      --primary: #e2e8f0;
+      --primary-hover: #cbd5e1;
+      --on-primary: #0f172a;
+      --primary-shadow: rgba(226, 232, 240, 0.22);
+      --link-color: #e2e8f0;
+      --tag-chis-bg: rgba(226, 232, 240, 0.16);
+      --tag-chis-text: #e2e8f0;
+    }
+
+    [data-base="dark"][data-color="blue"] {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(59, 130, 246, 0.35);
+      --link-color: #93c5fd;
+      --tag-chis-bg: rgba(59, 130, 246, 0.22);
+      --tag-chis-text: #93c5fd;
+    }
+
+    [data-base="dark"][data-color="red"] {
+      --primary: #ef4444;
+      --primary-hover: #dc2626;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(239, 68, 68, 0.38);
+      --link-color: #fca5a5;
+      --tag-chis-bg: rgba(239, 68, 68, 0.22);
+      --tag-chis-text: #fca5a5;
+    }
+
+    [data-base="dark"][data-color="green"] {
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(16, 185, 129, 0.35);
+      --link-color: #6ee7b7;
+      --tag-chis-bg: rgba(16, 185, 129, 0.22);
+      --tag-chis-text: #6ee7b7;
+    }
+
+    [data-base="dark"][data-color="purple"] {
+      --primary: #a855f7;
+      --primary-hover: #9333ea;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(168, 85, 247, 0.38);
+      --link-color: #d8b4fe;
+      --tag-chis-bg: rgba(168, 85, 247, 0.24);
+      --tag-chis-text: #e9d5ff;
+    }
+
+    [data-base="dark"][data-color="yellow"] {
+      --primary: #eab308;
+      --primary-hover: #ca8a04;
+      --on-primary: #1a1504;
+      --primary-shadow: rgba(234, 179, 8, 0.35);
+      --link-color: #fde047;
+      --tag-chis-bg: rgba(234, 179, 8, 0.22);
+      --tag-chis-text: #fef08a;
+    }
+
+    [data-base="dark"][data-color="pink"] {
+      --primary: #ec4899;
+      --primary-hover: #db2777;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(236, 72, 153, 0.38);
+      --link-color: #f9a8d4;
+      --tag-chis-bg: rgba(236, 72, 153, 0.24);
+      --tag-chis-text: #fbcfe8;
+    }
+
+    [data-base="dark"][data-color="orange"] {
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(249, 115, 22, 0.38);
+      --link-color: #fdba74;
+      --tag-chis-bg: rgba(249, 115, 22, 0.24);
+      --tag-chis-text: #fed7aa;
+    }
+
+    /* Accent Colors for White Base */
+    [data-base="white"][data-color="mono"] {
+      --primary: #1f2937;
+      --primary-hover: #111827;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(31, 41, 55, 0.22);
+      --link-color: #1f2937;
+      --tag-chis-bg: rgba(31, 41, 55, 0.12);
+      --tag-chis-text: #1f2937;
+    }
+
+    [data-base="white"][data-color="blue"] {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(37, 99, 235, 0.25);
+      --link-color: #2563eb;
+      --tag-chis-bg: rgba(37, 99, 235, 0.12);
+      --tag-chis-text: #1d4ed8;
+    }
+
+    [data-base="white"][data-color="red"] {
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(220, 38, 38, 0.25);
+      --link-color: #dc2626;
+      --tag-chis-bg: rgba(220, 38, 38, 0.12);
+      --tag-chis-text: #b91c1c;
+    }
+
+    [data-base="white"][data-color="green"] {
+      --primary: #059669;
+      --primary-hover: #047857;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(5, 150, 105, 0.25);
+      --link-color: #059669;
+      --tag-chis-bg: rgba(5, 150, 105, 0.12);
+      --tag-chis-text: #047857;
+    }
+
+    [data-base="white"][data-color="purple"] {
+      --primary: #9333ea;
+      --primary-hover: #7e22ce;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(147, 51, 234, 0.25);
+      --link-color: #7e22ce;
+      --tag-chis-bg: rgba(147, 51, 234, 0.12);
+      --tag-chis-text: #7e22ce;
+    }
+
+    [data-base="white"][data-color="yellow"] {
+      --primary: #eab308;
+      --primary-hover: #ca8a04;
+      --on-primary: #1a1504;
+      --primary-shadow: rgba(234, 179, 8, 0.28);
+      --link-color: #a16207;
+      --tag-chis-bg: rgba(234, 179, 8, 0.2);
+      --tag-chis-text: #854d0e;
+    }
+
+    [data-base="white"][data-color="pink"] {
+      --primary: #db2777;
+      --primary-hover: #be185d;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(219, 39, 119, 0.25);
+      --link-color: #be185d;
+      --tag-chis-bg: rgba(219, 39, 119, 0.12);
+      --tag-chis-text: #be185d;
+    }
+
+    [data-base="white"][data-color="orange"] {
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(234, 88, 12, 0.25);
+      --link-color: #c2410c;
+      --tag-chis-bg: rgba(234, 88, 12, 0.12);
+      --tag-chis-text: #c2410c;
+    }
+
+    /* Optional Tinted Backgrounds: Dark */
+    [data-base="dark"][data-tinted="true"][data-color="mono"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --surface-hover: #334155;
+      --hero-bg: linear-gradient(145deg, #1e293b, #172033);
+      --item-bg: rgba(15, 23, 42, 0.45);
+      --border: #334155;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+    }
+
+    [data-base="dark"][data-tinted="true"][data-color="blue"] {
+      --bg: #071426;
+      --surface: #0d213f;
+      --surface-2: #142e54;
+      --surface-hover: #1b3b6b;
+      --hero-bg: linear-gradient(145deg, #0f2647, #091930);
+      --item-bg: rgba(7, 20, 38, 0.55);
+      --border: #1e3f70;
+      --text: #eff6ff;
+      --text-soft: #bfdbfe;
+      --muted: #93c5fd;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --link-color: #7dd3fc;
+      --shadow: 0 12px 30px rgba(0, 10, 30, 0.35);
+    }
+
+    [data-base="dark"][data-tinted="true"][data-color="red"] {
+      --bg: #1a080c;
+      --surface: #2a0f16;
+      --surface-2: #3b1620;
+      --surface-hover: #4d1d2a;
+      --hero-bg: linear-gradient(145deg, #2d1018, #1d090e);
+      --item-bg: rgba(26, 8, 12, 0.55);
+      --border: #592230;
+      --text: #fff1f2;
+      --text-soft: #fecdd3;
+      --muted: #fda4af;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --link-color: #fda4af;
+      --shadow: 0 12px 30px rgba(20, 0, 5, 0.35);
+    }
+
+    [data-base="dark"][data-tinted="true"][data-color="green"] {
+      --bg: #051912;
+      --surface: #0b291f;
+      --surface-2: #123a2c;
+      --surface-hover: #194d3b;
+      --hero-bg: linear-gradient(145deg, #0d2e23, #071e16);
+      --item-bg: rgba(5, 25, 18, 0.55);
+      --border: #1d5441;
+      --text: #ecfdf5;
+      --text-soft: #a7f3d0;
+      --muted: #6ee7b7;
+      --shadow: 0 12px 30px rgba(0, 15, 10, 0.35);
+    }
+
+    [data-base="dark"][data-tinted="true"][data-color="purple"] {
+      --bg: #130924;
+      --surface: #1e1038;
+      --surface-2: #2b184f;
+      --surface-hover: #392166;
+      --hero-bg: linear-gradient(145deg, #221240, #160a2b);
+      --item-bg: rgba(19, 9, 36, 0.55);
+      --border: #442878;
+      --text: #faf5ff;
+      --text-soft: #e9d5ff;
+      --muted: #d8b4fe;
+      --shadow: 0 12px 30px rgba(15, 0, 35, 0.4);
+    }
+
+    [data-base="dark"][data-tinted="true"][data-color="yellow"] {
+      --bg: #1a1504;
+      --surface: #292107;
+      --surface-2: #3b2f0b;
+      --surface-hover: #4d3e10;
+      --hero-bg: linear-gradient(145deg, #2e2508, #1c1604);
+      --item-bg: rgba(26, 21, 4, 0.55);
+      --border: #5c4913;
+      --text: #fefce8;
+      --text-soft: #fef08a;
+      --muted: #fde68a;
+      --shadow: 0 12px 30px rgba(20, 15, 0, 0.4);
+    }
+
+    [data-base="dark"][data-tinted="true"][data-color="pink"] {
+      --bg: #1d0815;
+      --surface: #2e0e22;
+      --surface-2: #421531;
+      --surface-hover: #571c41;
+      --hero-bg: linear-gradient(145deg, #331026, #1f0917);
+      --item-bg: rgba(29, 8, 21, 0.55);
+      --border: #66224c;
+      --text: #fdf2f8;
+      --text-soft: #fbcfe8;
+      --muted: #f9a8d4;
+      --shadow: 0 12px 30px rgba(25, 0, 15, 0.4);
+    }
+
+    [data-base="dark"][data-tinted="true"][data-color="orange"] {
+      --bg: #1c0d04;
+      --surface: #2d1608;
+      --surface-2: #40200c;
+      --surface-hover: #542a11;
+      --hero-bg: linear-gradient(145deg, #331909, #1f0e04);
+      --item-bg: rgba(28, 13, 4, 0.55);
+      --border: #633315;
+      --text: #fff7ed;
+      --text-soft: #fed7aa;
+      --muted: #fdba74;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --shadow: 0 12px 30px rgba(25, 10, 0, 0.4);
+    }
+
+    /* Optional Tinted Backgrounds: White */
+    [data-base="white"][data-tinted="true"][data-color="mono"] {
+      --bg: #e2e8f0;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --text-soft: #334155;
+    }
+
+    [data-base="white"][data-tinted="true"][data-color="blue"] {
+      --bg: #eff6ff;
+      --surface: #ffffff;
+      --surface-2: #dbeafe;
+      --surface-hover: #bfdbfe;
+      --hero-bg: linear-gradient(145deg, #ffffff, #eff6ff);
+      --item-bg: #f8fbff;
+      --border: #bfdbfe;
+      --text-soft: #1e3a5f;
+      --muted: #3b4f75;
+    }
+
+    [data-base="white"][data-tinted="true"][data-color="red"] {
+      --bg: #fff1f2;
+      --surface: #ffffff;
+      --surface-2: #ffe4e6;
+      --surface-hover: #fecdd3;
+      --hero-bg: linear-gradient(145deg, #ffffff, #fff1f2);
+      --item-bg: #fff8f9;
+      --border: #fecdd3;
+      --text-soft: #4c1d28;
+      --muted: #6b3b45;
+    }
+
+    [data-base="white"][data-tinted="true"][data-color="green"] {
+      --bg: #ecfdf5;
+      --surface: #ffffff;
+      --surface-2: #d1fae5;
+      --surface-hover: #a7f3d0;
+      --hero-bg: linear-gradient(145deg, #ffffff, #ecfdf5);
+      --item-bg: #f6fefb;
+      --border: #a7f3d0;
+      --text-soft: #1b4335;
+      --muted: #355e4f;
+    }
+
+    [data-base="white"][data-tinted="true"][data-color="purple"] {
+      --bg: #faf5ff;
+      --surface: #ffffff;
+      --surface-2: #f3e8ff;
+      --surface-hover: #e9d5ff;
+      --hero-bg: linear-gradient(145deg, #ffffff, #faf5ff);
+      --item-bg: #fcf9ff;
+      --border: #e9d5ff;
+      --text-soft: #3b235a;
+      --muted: #583d78;
+    }
+
+    [data-base="white"][data-tinted="true"][data-color="yellow"] {
+      --bg: #fefce8;
+      --surface: #ffffff;
+      --surface-2: #fef9c3;
+      --surface-hover: #fef08a;
+      --hero-bg: linear-gradient(145deg, #ffffff, #fefce8);
+      --item-bg: #fefdf3;
+      --border: #fde047;
+      --text-soft: #423514;
+      --muted: #635326;
+    }
+
+    [data-base="white"][data-tinted="true"][data-color="pink"] {
+      --bg: #fdf2f8;
+      --surface: #ffffff;
+      --surface-2: #fce7f3;
+      --surface-hover: #fbcfe8;
+      --hero-bg: linear-gradient(145deg, #ffffff, #fdf2f8);
+      --item-bg: #fef8fb;
+      --border: #fbcfe8;
+      --text-soft: #4a1f36;
+      --muted: #6e3b55;
+    }
+
+    [data-base="white"][data-tinted="true"][data-color="orange"] {
+      --bg: #fff7ed;
+      --surface: #ffffff;
+      --surface-2: #ffedd5;
+      --surface-hover: #fed7aa;
+      --hero-bg: linear-gradient(145deg, #ffffff, #fff7ed);
+      --item-bg: #fffaf5;
+      --border: #fed7aa;
+      --text-soft: #4a2b16;
+      --muted: #6e452a;
     }
 
     * {
@@ -34,6 +492,7 @@
       min-height: 100vh;
       line-height: 1.5;
       padding: 20px 16px 48px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .container {
@@ -55,6 +514,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px 20px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .title-group h1 {
@@ -68,6 +528,236 @@
       color: var(--muted);
       margin-top: 2px;
       text-transform: capitalize;
+    }
+
+    .clock-time {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* Theme Dropdown */
+    .theme-menu-wrap {
+      position: relative;
+    }
+
+    .theme-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-trigger:hover {
+      background: var(--surface-2);
+    }
+
+    .gear-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--muted);
+      transition: transform 0.3s ease, color 0.2s ease;
+    }
+
+    .theme-trigger:hover .gear-icon,
+    .theme-menu-wrap.open .gear-icon {
+      color: var(--primary);
+      transform: rotate(45deg);
+    }
+
+    .theme-active-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--surface) 50%, var(--primary) 50%);
+      border: 1px solid var(--border);
+    }
+
+    .theme-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 50;
+      width: 276px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .theme-menu-wrap.open .theme-dropdown {
+      display: flex;
+    }
+
+    .theme-group-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .base-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .base-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .base-option:hover {
+      background: var(--surface-2);
+    }
+
+    .base-option.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .base-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .base-swatch.dark { background: #111318; }
+    .base-swatch.white { background: #ffffff; }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .theme-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-option:hover {
+      background: var(--surface-2);
+    }
+
+    .theme-option.active {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .swatch[data-swatch="mono"]   { background: linear-gradient(135deg, #111827 50%, #f8fafc 50%); border: 1px solid #64748b; }
+    .swatch[data-swatch="blue"]   { background: #3b82f6; }
+    .swatch[data-swatch="red"]    { background: #ef4444; }
+    .swatch[data-swatch="green"]  { background: #10b981; }
+    .swatch[data-swatch="purple"] { background: #a855f7; }
+    .swatch[data-swatch="yellow"] { background: #eab308; }
+    .swatch[data-swatch="pink"]   { background: #ec4899; }
+    .swatch[data-swatch="orange"] { background: #f97316; }
+
+    .tint-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .tint-switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .tint-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tint-toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tint-toggle input:checked + .tint-switch {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .tint-toggle input:checked + .tint-switch::after {
+      transform: translateX(16px);
+      background: var(--on-primary);
     }
 
     /* Week Switcher */
@@ -101,8 +791,8 @@
 
     .segmented button.active {
       background: var(--primary);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+      color: var(--on-primary);
+      box-shadow: 0 2px 8px var(--primary-shadow);
     }
 
     .week-hint {
@@ -112,13 +802,14 @@
 
     /* Hero Current Lesson Card */
     .hero-card {
-      background: linear-gradient(145deg, #1e293b, #172033);
+      background: var(--hero-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow);
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
     .hero-card.live {
@@ -151,21 +842,21 @@
     }
 
     .badge.live {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: var(--live-bg);
+      color: var(--live-text);
+      border: 1px solid var(--live-border);
     }
 
     .badge.break {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      background: var(--break-bg);
+      color: var(--break-text);
+      border: 1px solid var(--break-border);
     }
 
     .badge.idle {
-      background: rgba(148, 163, 184, 0.15);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--idle-bg);
+      color: var(--idle-text);
+      border: 1px solid var(--idle-border);
     }
 
     .dot {
@@ -183,22 +874,27 @@
 
     .timer {
       font-variant-numeric: tabular-nums;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
     }
 
     .hero-subject {
       font-size: 1.8rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
     }
 
     .hero-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      align-items: center;
+      gap: 10px 16px;
       color: var(--muted);
       font-size: 0.96rem;
       margin-bottom: 20px;
@@ -210,10 +906,36 @@
       gap: 6px;
     }
 
+    .hero-time {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .hero-teacher {
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .time-highlight {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .teacher-soft {
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
     .progress-wrap {
       width: 100%;
       height: 6px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--progress-bg);
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 20px;
@@ -239,7 +961,7 @@
       justify-content: center;
       gap: 8px;
       background: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
       text-decoration: none;
       font-weight: 700;
       font-size: 1rem;
@@ -266,7 +988,7 @@
     }
 
     .btn-copy:hover {
-      background: #334155;
+      background: var(--surface-hover);
     }
 
     .next-preview {
@@ -278,7 +1000,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--muted);
     }
 
@@ -287,7 +1009,7 @@
     }
 
     .next-preview a {
-      color: #60a5fa;
+      color: var(--link-color);
       text-decoration: none;
       font-weight: 600;
     }
@@ -302,6 +1024,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .day-tabs {
@@ -333,7 +1056,7 @@
 
     .day-tab.active {
       background: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
     }
 
     .day-tab.today-mark::after {
@@ -342,7 +1065,7 @@
     }
 
     .day-tab.active.today-mark::after {
-      color: #fff;
+      color: var(--on-primary);
     }
 
     .lesson-list {
@@ -353,11 +1076,11 @@
 
     .lesson-item {
       display: grid;
-      grid-template-columns: 36px 96px 1fr auto;
+      grid-template-columns: 36px 114px 1fr auto;
       align-items: center;
       gap: 14px;
       padding: 12px 14px;
-      background: rgba(15, 23, 42, 0.45);
+      background: var(--item-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       transition: border-color 0.2s, background 0.2s;
@@ -393,9 +1116,27 @@
 
     .lesson-time {
       font-variant-numeric: tabular-nums;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .lesson-item.current .lesson-time {
+      color: var(--live-text);
+      background: var(--live-bg);
+      border-color: var(--live-border);
+    }
+
+    .lesson-item.next .lesson-time {
+      color: var(--break-text);
+      background: var(--break-bg);
+      border-color: var(--break-border);
     }
 
     .lesson-info {
@@ -420,18 +1161,20 @@
     }
 
     .week-tag.чис {
-      background: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
+      background: var(--tag-chis-bg);
+      color: var(--tag-chis-text);
     }
 
     .week-tag.знам {
-      background: rgba(168, 85, 247, 0.2);
-      color: #d8b4fe;
+      background: var(--tag-znam-bg);
+      color: var(--tag-znam-text);
     }
 
     .lesson-teacher {
-      font-size: 0.84rem;
-      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      margin-top: 2px;
     }
 
     .lesson-link {
@@ -441,7 +1184,7 @@
       padding: 8px 14px;
       border-radius: 9px;
       background: var(--surface-2);
-      color: #93c5fd;
+      color: var(--link-color);
       text-decoration: none;
       font-size: 0.86rem;
       font-weight: 600;
@@ -452,14 +1195,22 @@
 
     .lesson-link:hover {
       background: var(--primary);
-      color: #fff;
+      color: var(--on-primary);
       border-color: var(--primary);
     }
 
     @media (max-width: 640px) {
+      .header-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .theme-dropdown {
+        left: 0;
+        right: auto;
+        width: min(276px, calc(100vw - 32px));
+      }
       .week-switcher {
         align-items: flex-start;
-        width: 100%;
       }
       .lesson-item {
         grid-template-columns: 32px 1fr auto;
@@ -471,7 +1222,9 @@
       }
       .lesson-time {
         grid-column: 2;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
+        padding: 3px 8px;
+        width: fit-content;
       }
       .lesson-info {
         grid-column: 2;
@@ -495,12 +1248,82 @@
         <div class="clock" id="clock">Завантаження...</div>
       </div>
 
-      <div class="week-switcher">
-        <div class="segmented" role="group" aria-label="Вибір тижня">
-          <button id="btnChis" type="button" onclick="setWeek('чис')">1 тиждень (чис)</button>
-          <button id="btnZnam" type="button" onclick="setWeek('знам')">2 тиждень (знам)</button>
+      <div class="header-controls">
+        <div class="theme-menu-wrap" id="themeMenuWrap">
+          <button
+            class="theme-trigger"
+            id="themeTrigger"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            onclick="toggleThemeMenu()"
+          >
+            <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span id="themeTriggerLabel">Dark / Blue</span>
+            <span class="theme-active-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="theme-dropdown" role="menu" aria-label="Themes">
+            <div>
+              <div class="theme-group-label">Base</div>
+              <div class="base-grid">
+                <button class="base-option" type="button" data-base-choice="dark" onclick="setThemeBase('dark')">
+                  <span class="base-swatch dark"></span> Dark
+                </button>
+                <button class="base-option" type="button" data-base-choice="white" onclick="setThemeBase('white')">
+                  <span class="base-swatch white"></span> White
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="theme-group-label">Additional Color</div>
+              <div class="color-grid">
+                <button class="theme-option" type="button" data-color-choice="mono" onclick="setThemeColor('mono')">
+                  <span class="swatch" data-swatch="mono"></span> Mono
+                </button>
+                <button class="theme-option" type="button" data-color-choice="blue" onclick="setThemeColor('blue')">
+                  <span class="swatch" data-swatch="blue"></span> Blue
+                </button>
+                <button class="theme-option" type="button" data-color-choice="red" onclick="setThemeColor('red')">
+                  <span class="swatch" data-swatch="red"></span> Red
+                </button>
+                <button class="theme-option" type="button" data-color-choice="green" onclick="setThemeColor('green')">
+                  <span class="swatch" data-swatch="green"></span> Green
+                </button>
+                <button class="theme-option" type="button" data-color-choice="purple" onclick="setThemeColor('purple')">
+                  <span class="swatch" data-swatch="purple"></span> Purple
+                </button>
+                <button class="theme-option" type="button" data-color-choice="yellow" onclick="setThemeColor('yellow')">
+                  <span class="swatch" data-swatch="yellow"></span> Yellow
+                </button>
+                <button class="theme-option" type="button" data-color-choice="pink" onclick="setThemeColor('pink')">
+                  <span class="swatch" data-swatch="pink"></span> Pink
+                </button>
+                <button class="theme-option" type="button" data-color-choice="orange" onclick="setThemeColor('orange')">
+                  <span class="swatch" data-swatch="orange"></span> Orange
+                </button>
+              </div>
+            </div>
+
+            <label class="tint-toggle">
+              <span>Tinted background</span>
+              <input id="tintCheckbox" type="checkbox" onchange="setThemeTinted(this.checked)" />
+              <span class="tint-switch" aria-hidden="true"></span>
+            </label>
+          </div>
         </div>
-        <div class="week-hint">Автоматично змінюється щосуботи</div>
+
+        <div class="week-switcher">
+          <div class="segmented" role="group" aria-label="Вибір тижня">
+            <button id="btnChis" type="button" onclick="setWeek('чис')">1 тиждень (чис)</button>
+            <button id="btnZnam" type="button" onclick="setWeek('знам')">2 тиждень (знам)</button>
+          </div>
+          <div class="week-hint">Автоматично змінюється щосуботи</div>
+        </div>
       </div>
     </header>
 
@@ -515,6 +1338,99 @@
   </div>
 
   <script>
+    const THEME_BASES = ["dark", "white"];
+    const THEME_COLORS = ["mono", "blue", "red", "green", "purple", "yellow", "pink", "orange"];
+    const COLOR_LABELS = {
+      mono: "Mono",
+      blue: "Blue",
+      red: "Red",
+      green: "Green",
+      purple: "Purple",
+      yellow: "Yellow",
+      pink: "Pink",
+      orange: "Orange"
+    };
+
+    function getThemeState() {
+      const root = document.documentElement;
+      const base = THEME_BASES.includes(root.getAttribute("data-base")) ? root.getAttribute("data-base") : "dark";
+      const color = THEME_COLORS.includes(root.getAttribute("data-color")) ? root.getAttribute("data-color") : "blue";
+      const tinted = root.getAttribute("data-tinted") === "true";
+      return { base, color, tinted };
+    }
+
+    function applyThemeState({ base, color, tinted }) {
+      const root = document.documentElement;
+      root.setAttribute("data-base", base);
+      root.setAttribute("data-color", color);
+      root.setAttribute("data-tinted", String(tinted));
+      localStorage.setItem("schedule_theme_v2", JSON.stringify({ base, color, tinted }));
+      updateThemeUI({ base, color, tinted });
+    }
+
+    function updateThemeUI({ base, color, tinted }) {
+      document.querySelectorAll(".base-option").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.baseChoice === base);
+      });
+      document.querySelectorAll(".theme-option").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.colorChoice === color);
+      });
+      const tintCheckbox = document.getElementById("tintCheckbox");
+      if (tintCheckbox) tintCheckbox.checked = tinted;
+
+      const labelEl = document.getElementById("themeTriggerLabel");
+      if (labelEl) {
+        const baseName = base === "white" ? "White" : "Dark";
+        labelEl.textContent = color === "mono" ? baseName : `${baseName} / ${COLOR_LABELS[color]}`;
+      }
+    }
+
+    function setThemeBase(base) {
+      if (!THEME_BASES.includes(base)) return;
+      const current = getThemeState();
+      applyThemeState({ ...current, base });
+    }
+
+    function setThemeColor(color) {
+      if (!THEME_COLORS.includes(color)) return;
+      const current = getThemeState();
+      applyThemeState({ ...current, color });
+    }
+
+    function setThemeTinted(tinted) {
+      const current = getThemeState();
+      applyThemeState({ ...current, tinted: Boolean(tinted) });
+    }
+
+    function toggleThemeMenu() {
+      const wrap = document.getElementById("themeMenuWrap");
+      const trigger = document.getElementById("themeTrigger");
+      const isOpen = wrap.classList.toggle("open");
+      trigger.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function closeThemeMenu() {
+      const wrap = document.getElementById("themeMenuWrap");
+      const trigger = document.getElementById("themeTrigger");
+      if (wrap.classList.contains("open")) {
+        wrap.classList.remove("open");
+        trigger.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("themeMenuWrap");
+      if (wrap && !wrap.contains(e.target)) {
+        closeThemeMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeThemeMenu();
+      }
+    });
+
     const BELLS = {
       1: { start: "08:30", end: "09:15" },
       2: { start: "09:25", end: "10:10" },
@@ -603,23 +1519,15 @@
       5: "П'ятниця"
     };
 
-    const DAY_SHORT = {
-      1: "Пн",
-      2: "Вт",
-      3: "Ср",
-      4: "Чт",
-      5: "Пт"
-    };
-
-    // Week parity logic: automatically flips every Monday
+    // Week parity logic: automatically flips every Saturday
     function getWeekIndex(date) {
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const daysSinceSaturday = (d.getDay() + 1) % 7; // Sat=0, Sun=1, Mon=2 ... Fri=6
-  d.setDate(d.getDate() - daysSinceSaturday);
-  const utcSaturday = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  const epochSaturday = Date.UTC(2026, 10, 14); // Saturday, Nov 14, 2026 ("чис" week)
-  return Math.round((utcSaturday - epochSaturday) / (7 * 86400000));
-}
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const daysSinceSaturday = (d.getDay() + 1) % 7;
+      d.setDate(d.getDate() - daysSinceSaturday);
+      const utcSaturday = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+      const epochSaturday = Date.UTC(2026, 10, 14);
+      return Math.round((utcSaturday - epochSaturday) / (7 * 86400000));
+    }
 
     function getWeekOffset() {
       const saved = localStorage.getItem("schedule_week_offset");
@@ -691,16 +1599,14 @@
 
     function renderHero() {
       const now = new Date();
-      const day = now.getDay(); // 0=Sun, 1=Mon..5=Fri, 6=Sat
+      const day = now.getDay();
       const weekType = getCurrentWeekType(now);
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
       const hero = document.getElementById("heroCard");
 
-      // Update week buttons
       document.getElementById("btnChis").classList.toggle("active", weekType === "чис");
       document.getElementById("btnZnam").classList.toggle("active", weekType === "знам");
 
-      // Update clock
       const formattedDate = now.toLocaleDateString("uk-UA", {
         weekday: "long",
         day: "numeric",
@@ -711,7 +1617,7 @@
         minute: "2-digit",
         second: "2-digit"
       });
-      document.getElementById("clock").textContent = `${formattedDate} • ${formattedTime}`;
+      document.getElementById("clock").innerHTML = `${formattedDate} • <span class="clock-time">${formattedTime}</span>`;
 
       if (day >= 1 && day <= 5) {
         const lessons = getDayLessons(day, weekType);
@@ -732,8 +1638,8 @@
             </div>
             <div class="hero-subject">${current.subject}</div>
             <div class="hero-meta">
-              <span>🕒 ${current.start} – ${current.end}</span>
-              <span>👩‍🏫 ${current.teacher}</span>
+              <span class="hero-time">🕒 ${current.start} – ${current.end}</span>
+              <span class="hero-teacher">👩‍🏫 ${current.teacher}</span>
               <span>💻 ${getPlatformLabel(current.link)}</span>
             </div>
             <div class="progress-wrap">
@@ -749,7 +1655,7 @@
             </div>
             ${nextToday ? `
               <div class="next-preview">
-                <span>Наступний (${nextToday.start}): <strong>${nextToday.subject}</strong> (${nextToday.teacher})</span>
+                <span>Наступний (<span class="time-highlight">${nextToday.start}</span>): <strong>${nextToday.subject}</strong> (<span class="teacher-soft">${nextToday.teacher}</span>)</span>
                 <a href="${nextToday.link}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
               </div>
             ` : `
@@ -777,8 +1683,8 @@
             <div class="hero-subject">Наступний: ${nextToday.subject}</div>
             <div class="hero-meta">
               <span>📌 ${nextToday.num} урок</span>
-              <span>🕒 ${nextToday.start} – ${nextToday.end}</span>
-              <span>👩‍🏫 ${nextToday.teacher}</span>
+              <span class="hero-time">🕒 ${nextToday.start} – ${nextToday.end}</span>
+              <span class="hero-teacher">👩‍🏫 ${nextToday.teacher}</span>
               <span>💻 ${getPlatformLabel(nextToday.link)}</span>
             </div>
             <div class="hero-actions">
@@ -794,7 +1700,6 @@
         }
       }
 
-      // After school or weekend: find next school day's 1st lesson
       let offsetDays = 1;
       let nextDay = (day + offsetDays) % 7;
       while (nextDay === 0 || nextDay === 6) {
@@ -815,7 +1720,7 @@
         <div class="hero-subject">${day === 0 || day === 6 ? "Сьогодні занять немає" : "На сьогодні все!"}</div>
         ${firstNext ? `
           <div class="next-preview" style="border-top: none; margin-top: 6px; padding-top: 0;">
-            <span>Наступний навчальний день (${DAY_NAMES[nextDay]}, ${futureWeekType}): <strong>1 урок — ${firstNext.subject}</strong> (${firstNext.start})</span>
+            <span>Наступний навчальний день (${DAY_NAMES[nextDay]}, ${futureWeekType}): <strong>1 урок — ${firstNext.subject}</strong> (<span class="time-highlight">${firstNext.start}</span>)</span>
             <a href="${firstNext.link}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
           </div>
         ` : ""}
@@ -828,7 +1733,6 @@
       const weekType = getCurrentWeekType(now);
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 
-      // Render day tabs
       const tabsEl = document.getElementById("dayTabs");
       tabsEl.innerHTML = [1, 2, 3, 4, 5].map((d) => {
         const classes = [
@@ -839,7 +1743,6 @@
         return `<button class="${classes}" type="button" onclick="selectDay(${d})">${DAY_NAMES[d]}</button>`;
       }).join("");
 
-      // Render lesson list
       const lessons = getDayLessons(selectedDay, weekType);
       const nextToday = selectedDay === today ? lessons.find((l) => l.startSec > nowSec) : null;
       const hasCurrent = selectedDay === today && lessons.some((l) => nowSec >= l.startSec && nowSec < l.endSec);
@@ -879,6 +1782,7 @@
       renderSchedule();
     }
 
+    updateThemeUI(getThemeState());
     render();
     setInterval(render, 1000);
   </script>
