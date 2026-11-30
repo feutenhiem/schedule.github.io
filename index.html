@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk" data-base="dark" data-color="blue" data-tinted="false">
+<html lang="uk" data-base="dark" data-color="blue" data-tinted="false" data-holiday="new-year" data-custom-colors="false">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,6 +12,8 @@
       let base = "dark";
       let color = "blue";
       let tinted = false;
+      let holiday = "new-year";
+      let customColors = false;
 
       try {
         const rawV2 = localStorage.getItem("schedule_theme_v2");
@@ -31,12 +33,67 @@
             tinted = true;
           }
         }
+
+        const rawHoliday = localStorage.getItem("schedule_holiday_v2");
+        if (rawHoliday) {
+          const h = JSON.parse(rawHoliday);
+          if (h && h.mode === "none") {
+            holiday = "none";
+            customColors = false;
+          } else if (h && (h.mode === "new-year" || h.mode === "second-new-year")) {
+            if (typeof h.expiresAt === "number" && Date.now() >= h.expiresAt) {
+              localStorage.setItem(
+                "schedule_holiday_v2",
+                JSON.stringify({ mode: "none", expiresAt: h.expiresAt, customColors: false })
+              );
+              holiday = "none";
+              customColors = false;
+            } else {
+              holiday = "new-year";
+              customColors = Boolean(h.customColors);
+            }
+          }
+        } else {
+          const rawLegacyNy = localStorage.getItem("schedule_new_year_theme");
+          if (rawLegacyNy) {
+            const ny = JSON.parse(rawLegacyNy);
+            if (ny && ny.enabled === false) {
+              holiday = "none";
+              localStorage.setItem(
+                "schedule_holiday_v2",
+                JSON.stringify({ mode: "none", expiresAt: null, customColors: false })
+              );
+            } else if (ny && ny.enabled === true) {
+              if (typeof ny.expiresAt === "number" && Date.now() >= ny.expiresAt) {
+                localStorage.setItem(
+                  "schedule_holiday_v2",
+                  JSON.stringify({ mode: "none", expiresAt: ny.expiresAt, customColors: false })
+                );
+                holiday = "none";
+              } else {
+                holiday = "new-year";
+              }
+            }
+          } else {
+            const now = new Date();
+            const expYear = (now.getMonth() === 0 && now.getDate() <= 15)
+              ? now.getFullYear()
+              : now.getFullYear() + 1;
+            const defaultExpiresAt = new Date(expYear, 0, 16, 0, 0, 0, 0).getTime();
+            localStorage.setItem(
+              "schedule_holiday_v2",
+              JSON.stringify({ mode: "new-year", expiresAt: defaultExpiresAt, customColors: false })
+            );
+          }
+        }
       } catch (_) {}
 
       const root = document.documentElement;
       root.setAttribute("data-base", base);
       root.setAttribute("data-color", color);
       root.setAttribute("data-tinted", String(tinted));
+      root.setAttribute("data-holiday", holiday);
+      root.setAttribute("data-custom-colors", String(customColors));
     })();
   </script>
   <style>
@@ -70,6 +127,7 @@
       --idle-border: rgba(148, 163, 184, 0.25);
       --tag-znam-bg: rgba(168, 85, 247, 0.2);
       --tag-znam-text: #d8b4fe;
+      --snow-rgb: 255, 255, 255;
       --radius: 16px;
     }
 
@@ -102,6 +160,7 @@
       --idle-border: rgba(100, 116, 139, 0.25);
       --tag-znam-bg: rgba(147, 51, 234, 0.12);
       --tag-znam-text: #7e22ce;
+      --snow-rgb: 96, 165, 250;
     }
 
     /* Accent Colors for Dark Base */
@@ -479,6 +538,180 @@
       --muted: #6e452a;
     }
 
+    /* Special Holiday Theme: New Year (Author: В.Шевченко) — Dark Green Tinted */
+    :root[data-base][data-holiday="new-year"][data-custom-colors="false"] {
+      color-scheme: dark;
+      --bg: #051912;
+      --surface: #0b291f;
+      --surface-2: #123a2c;
+      --surface-hover: #194d3b;
+      --hero-bg: linear-gradient(145deg, #0d2e23, #071e16);
+      --item-bg: rgba(5, 25, 18, 0.55);
+      --border: #1d5441;
+      --text: #ecfdf5;
+      --text-soft: #a7f3d0;
+      --muted: #6ee7b7;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --on-primary: #ffffff;
+      --primary-shadow: rgba(16, 185, 129, 0.35);
+      --link-color: #6ee7b7;
+      --progress-bg: rgba(255, 255, 255, 0.08);
+      --shadow: 0 12px 30px rgba(0, 15, 10, 0.35);
+      --live-text: #34d399;
+      --live-bg: rgba(16, 185, 129, 0.15);
+      --live-border: rgba(16, 185, 129, 0.3);
+      --break-text: #fbbf24;
+      --break-bg: rgba(245, 158, 11, 0.15);
+      --break-border: rgba(245, 158, 11, 0.3);
+      --idle-text: #cbd5e1;
+      --idle-bg: rgba(148, 163, 184, 0.15);
+      --idle-border: rgba(148, 163, 184, 0.25);
+      --tag-chis-bg: rgba(16, 185, 129, 0.22);
+      --tag-chis-text: #6ee7b7;
+      --tag-znam-bg: rgba(168, 85, 247, 0.2);
+      --tag-znam-text: #d8b4fe;
+      --snow-rgb: 255, 255, 255;
+    }
+
+    [data-holiday="new-year"] body {
+      padding-bottom: 92px;
+    }
+
+    [data-holiday="new-year"] .header,
+    [data-holiday="new-year"] .hero-card,
+    [data-holiday="new-year"] .schedule-card {
+      position: relative;
+    }
+
+    /* New Year decorations (hidden unless New Year theme is active) */
+    .ny-decor {
+      display: none;
+      pointer-events: none;
+    }
+
+    [data-holiday="new-year"] .ny-decor {
+      display: block;
+    }
+
+    /* Santa Hat sitting diagonally on top-left corner of header */
+    .ny-santa-hat {
+      position: absolute;
+      top: -38px;
+      left: -38px;
+      width: 108px;
+      height: 84px;
+      z-index: 6;
+      overflow: visible;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Top Snow resting directly on the header top border */
+    .ny-header-snow {
+      position: absolute;
+      top: -19px;
+      left: 11%;
+      width: 83%;
+      height: 24px;
+      z-index: 4;
+      overflow: visible;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.42));
+    }
+
+    .cards-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Continuous left-side glowing lights spanning both Hero and Schedule cards (no live SVG filter to avoid 60fps re-rasterization) */
+    .ny-garland-left {
+      position: absolute;
+      top: -10px;
+      left: -26px;
+      width: 58px;
+      height: calc(100% + 20px);
+      z-index: 35;
+      overflow: visible;
+    }
+
+    @keyframes bulbTwinkle {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      50% {
+        opacity: 0.78;
+        transform: scale(0.92);
+      }
+    }
+
+    .ny-bulb-a,
+    .ny-bulb-b,
+    .ny-bulb-c {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    [data-holiday="new-year"] .ny-bulb-a { animation: bulbTwinkle 1.8s infinite ease-in-out; }
+    [data-holiday="new-year"] .ny-bulb-b { animation: bulbTwinkle 1.8s 0.6s infinite ease-in-out; }
+    [data-holiday="new-year"] .ny-bulb-c { animation: bulbTwinkle 1.8s 1.2s infinite ease-in-out; }
+
+    .page-hidden .dot,
+    .page-hidden .ny-bulb-a,
+    .page-hidden .ny-bulb-b,
+    .page-hidden .ny-bulb-c {
+      animation-play-state: paused !important;
+    }
+
+    .ny-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .ny-snowdrifts {
+      position: absolute;
+      left: -2%;
+      right: -2%;
+      bottom: -4px;
+      width: 104%;
+      height: 74px;
+    }
+
+    /* Tree wrapper splits static filtered tree from animated bulbs for 0-cost filter caching */
+    .ny-tree {
+      position: absolute;
+      left: 14px;
+      bottom: 8px;
+      width: 156px;
+      height: 182px;
+    }
+
+    .ny-tree svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .ny-tree-base {
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.22));
+    }
+
+    .ny-snowman {
+      position: absolute;
+      right: 18px;
+      bottom: 6px;
+      width: 120px;
+      height: 155px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -495,7 +728,23 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+    }
+
+    #snowCanvas.active {
+      display: block;
+    }
+
     .container {
+      position: relative;
+      z-index: 30;
       max-width: 860px;
       margin: 0 auto;
       display: flex;
@@ -544,12 +793,12 @@
       gap: 12px;
     }
 
-    /* Theme Dropdown */
-    .theme-menu-wrap {
+    /* Settings Dropdown */
+    .settings-menu-wrap {
       position: relative;
     }
 
-    .theme-trigger {
+    .settings-trigger {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -564,7 +813,7 @@
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .theme-trigger:hover {
+    .settings-trigger:hover {
       background: var(--surface-2);
     }
 
@@ -575,13 +824,13 @@
       transition: transform 0.3s ease, color 0.2s ease;
     }
 
-    .theme-trigger:hover .gear-icon,
-    .theme-menu-wrap.open .gear-icon {
+    .settings-trigger:hover .gear-icon,
+    .settings-menu-wrap.open .gear-icon {
       color: var(--primary);
       transform: rotate(45deg);
     }
 
-    .theme-active-dot {
+    .settings-active-dot {
       width: 14px;
       height: 14px;
       border-radius: 50%;
@@ -589,24 +838,53 @@
       border: 1px solid var(--border);
     }
 
-    .theme-dropdown {
+    .settings-dropdown {
       display: none;
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      z-index: 50;
-      width: 276px;
+      z-index: 60;
+      width: 300px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 14px;
       box-shadow: var(--shadow);
       flex-direction: column;
       gap: 12px;
     }
 
-    .theme-menu-wrap.open .theme-dropdown {
+    .settings-menu-wrap.open .settings-dropdown {
       display: flex;
+    }
+
+    .settings-section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-section-meta {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .settings-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .standard-theme-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .theme-group-label {
@@ -707,21 +985,38 @@
     .swatch[data-swatch="pink"]   { background: #ec4899; }
     .swatch[data-swatch="orange"] { background: #f97316; }
 
-    .tint-toggle {
+    .setting-toggle {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text);
       user-select: none;
+      padding: 2px 0;
     }
 
-    .tint-switch {
+    .setting-toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .setting-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .setting-toggle-sub {
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .toggle-switch {
       position: relative;
       width: 38px;
       height: 22px;
@@ -732,7 +1027,7 @@
       flex-shrink: 0;
     }
 
-    .tint-switch::after {
+    .toggle-switch::after {
       content: "";
       position: absolute;
       top: 2px;
@@ -744,18 +1039,18 @@
       transition: transform 0.2s ease, background-color 0.2s ease;
     }
 
-    .tint-toggle input {
+    .setting-toggle input {
       position: absolute;
       opacity: 0;
       pointer-events: none;
     }
 
-    .tint-toggle input:checked + .tint-switch {
+    .setting-toggle input:checked + .toggle-switch {
       background: var(--primary);
       border-color: var(--primary);
     }
 
-    .tint-toggle input:checked + .tint-switch::after {
+    .setting-toggle input:checked + .toggle-switch::after {
       transform: translateX(16px);
       background: var(--on-primary);
     }
@@ -807,8 +1102,8 @@
       border-radius: var(--radius);
       padding: 24px;
       position: relative;
-      overflow: hidden;
       box-shadow: var(--shadow);
+      contain: layout style;
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
@@ -1024,6 +1319,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
+      contain: layout style;
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
@@ -1083,6 +1379,7 @@
       background: var(--item-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
+      contain: layout style;
       transition: border-color 0.2s, background 0.2s;
     }
 
@@ -1199,15 +1496,30 @@
       border-color: var(--primary);
     }
 
+    @media (max-width: 1120px) {
+      .ny-tree {
+        width: 105px;
+        height: 122px;
+        left: 6px;
+        opacity: 0.92;
+      }
+      .ny-snowman {
+        width: 84px;
+        height: 110px;
+        right: 8px;
+        opacity: 0.92;
+      }
+    }
+
     @media (max-width: 640px) {
       .header-controls {
         width: 100%;
         justify-content: space-between;
       }
-      .theme-dropdown {
+      .settings-dropdown {
         left: 0;
         right: auto;
-        width: min(276px, calc(100vw - 32px));
+        width: min(300px, calc(100vw - 32px));
       }
       .week-switcher {
         align-items: flex-start;
@@ -1236,84 +1548,339 @@
       .hero-subject {
         font-size: 1.45rem;
       }
+      .ny-santa-hat {
+        transform: scale(0.88);
+        transform-origin: 38px 38px;
+      }
+      .ny-header-snow {
+        left: 19%;
+        width: 73%;
+        top: -15px;
+        height: 20px;
+      }
+      .ny-garland-left {
+        left: -22px;
+      }
+      .ny-tree {
+        width: 74px;
+        height: 86px;
+        left: 4px;
+        bottom: 4px;
+      }
+      .ny-snowman {
+        width: 62px;
+        height: 80px;
+        right: 4px;
+        bottom: 4px;
+      }
+      .ny-snowdrifts {
+        height: 46px;
+      }
     }
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Shared bright light glow gradients -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <radialGradient id="nyGlowRed" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="22%" stop-color="#ff4d4d" stop-opacity="0.98" />
+        <stop offset="52%" stop-color="#ef4444" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="nyGlowBlue" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="22%" stop-color="#60a5fa" stop-opacity="0.98" />
+        <stop offset="52%" stop-color="#3b82f6" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="nyGlowYellow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="24%" stop-color="#fef08a" stop-opacity="1" />
+        <stop offset="55%" stop-color="#facc15" stop-opacity="0.6" />
+        <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="nyGlowGreen" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="22%" stop-color="#4ade80" stop-opacity="0.98" />
+        <stop offset="52%" stop-color="#22c55e" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#22c55e" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="nyGlowPink" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="22%" stop-color="#f472b6" stop-opacity="0.98" />
+        <stop offset="52%" stop-color="#ec4899" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#ec4899" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="nyGlowOrange" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="22%" stop-color="#fb923c" stop-opacity="0.98" />
+        <stop offset="52%" stop-color="#f97316" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- New Year fixed bottom scene (snowdrifts, glowing tree, snowman) -->
+  <div class="ny-decor ny-scene" aria-hidden="true">
+    <svg class="ny-snowdrifts" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+          <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.98" />
+        </linearGradient>
+      </defs>
+      <path d="M0,78 C160,26 320,38 480,74 C640,108 820,104 980,68 C1140,34 1300,24 1440,66 L1440,120 L0,120 Z" fill="url(#snowGrad)" opacity="0.72" />
+      <path d="M0,58 C180,18 350,86 560,94 C790,104 970,86 1160,52 C1280,30 1370,36 1440,48 L1440,120 L0,120 Z" fill="url(#snowGrad)" />
+    </svg>
+
+    <!-- Glowing Christmas Tree (Bottom Left: static cached base + GPU twinkling lights overlay) -->
+    <div class="ny-tree">
+      <svg class="ny-tree-base" viewBox="0 0 180 210">
+        <defs>
+          <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="28%" stop-color="#fef08a" stop-opacity="0.95" />
+            <stop offset="60%" stop-color="#facc15" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+          </radialGradient>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <rect x="78" y="164" width="24" height="32" rx="4" fill="#5c3a1e" />
+        <polygon points="90,34 44,92 136,92" fill="#16a34a" />
+        <polygon points="90,60 32,130 148,130" fill="#15803d" />
+        <polygon points="90,90 20,170 160,170" fill="#166534" />
+        <polygon points="90,36 56,90 90,88" fill="#22c55e" opacity="0.45" />
+        <polygon points="90,62 46,128 90,126" fill="#22c55e" opacity="0.35" />
+        <polygon points="90,92 34,168 90,165" fill="#22c55e" opacity="0.28" />
+        <circle cx="90" cy="26" r="34" fill="url(#starGlow)" />
+        <polygon
+          points="90,8 95,20 108,20 98,28 102,40 90,33 78,40 82,28 72,20 85,20"
+          fill="#fef9c3"
+          stroke="#facc15"
+          stroke-width="1.5"
+          filter="url(#softGlow)"
+        />
+      </svg>
+      <svg class="ny-tree-lights" viewBox="0 0 180 210">
+        <g class="ny-bulb-a">
+          <circle cx="76" cy="76" r="14" fill="url(#nyGlowRed)" />
+          <circle cx="76" cy="76" r="4.5" fill="#ff4d4d" />
+          <circle cx="76" cy="76" r="2" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-b">
+          <circle cx="102" cy="82" r="14" fill="url(#nyGlowBlue)" />
+          <circle cx="102" cy="82" r="4.5" fill="#60a5fa" />
+          <circle cx="102" cy="82" r="2" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-c">
+          <circle cx="62" cy="112" r="15" fill="url(#nyGlowYellow)" />
+          <circle cx="62" cy="112" r="5" fill="#fde047" />
+          <circle cx="62" cy="112" r="2.2" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-a">
+          <circle cx="92" cy="108" r="14" fill="url(#nyGlowOrange)" />
+          <circle cx="92" cy="108" r="4.5" fill="#fb923c" />
+          <circle cx="92" cy="108" r="2" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-b">
+          <circle cx="118" cy="116" r="15" fill="url(#nyGlowPink)" />
+          <circle cx="118" cy="116" r="5" fill="#f472b6" />
+          <circle cx="118" cy="116" r="2.2" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-c">
+          <circle cx="48" cy="148" r="16" fill="url(#nyGlowBlue)" />
+          <circle cx="48" cy="148" r="5.5" fill="#60a5fa" />
+          <circle cx="48" cy="148" r="2.3" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-a">
+          <circle cx="78" cy="144" r="15" fill="url(#nyGlowRed)" />
+          <circle cx="78" cy="144" r="5" fill="#ff4d4d" />
+          <circle cx="78" cy="144" r="2.2" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-b">
+          <circle cx="106" cy="150" r="16" fill="url(#nyGlowYellow)" />
+          <circle cx="106" cy="150" r="5.5" fill="#fde047" />
+          <circle cx="106" cy="150" r="2.3" fill="#ffffff" />
+        </g>
+        <g class="ny-bulb-c">
+          <circle cx="134" cy="152" r="15" fill="url(#nyGlowGreen)" />
+          <circle cx="134" cy="152" r="5" fill="#4ade80" />
+          <circle cx="134" cy="152" r="2.2" fill="#ffffff" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Cute Snowman (Bottom Right) -->
+    <svg class="ny-snowman" viewBox="0 0 150 185">
+      <defs>
+        <radialGradient id="snowBodyGrad" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="75%" stop-color="#e2e8f0" />
+          <stop offset="100%" stop-color="#cbd5e1" />
+        </radialGradient>
+      </defs>
+      <circle cx="75" cy="136" r="40" fill="url(#snowBodyGrad)" />
+      <circle cx="75" cy="76" r="28" fill="url(#snowBodyGrad)" />
+      <rect x="44" y="49" width="62" height="7" rx="3.5" fill="#18181b" />
+      <rect x="55" y="18" width="40" height="33" rx="3" fill="#27272a" />
+      <rect x="55" y="43" width="40" height="6" fill="#dc2626" />
+      <circle cx="65" cy="70" r="3.4" fill="#111827" />
+      <circle cx="84" cy="70" r="3.4" fill="#111827" />
+      <polygon points="75,75 75,83 96,79" fill="#f97316" />
+      <polygon points="75,103 60,96 60,110" fill="#dc2626" />
+      <polygon points="75,103 90,96 90,110" fill="#dc2626" />
+      <circle cx="75" cy="103" r="4" fill="#991b1b" />
+      <circle cx="75" cy="124" r="3.5" fill="#111827" />
+      <circle cx="75" cy="139" r="3.5" fill="#111827" />
+      <circle cx="75" cy="154" r="3.5" fill="#111827" />
+    </svg>
+  </div>
+
   <div class="container">
     <!-- Header -->
     <header class="header">
+      <svg class="ny-decor ny-santa-hat" viewBox="0 0 108 84" aria-hidden="true">
+        <defs>
+          <linearGradient id="hatRedGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#991b1b" />
+            <stop offset="65%" stop-color="#881313" />
+            <stop offset="100%" stop-color="#6b0f0f" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M72,33 C58,12 31,9 18,32 C26,31 33,38 38,49 Z"
+          fill="url(#hatRedGrad)"
+        />
+        <path
+          d="M36,48 C39,44 45,41 49,38 C54,34 60,31 65,28 C69,25 74,26 76,30 C77,34 74,38 69,40 C64,43 58,47 52,51 C47,54 41,58 37,56 C33,54 33,50 36,48 Z"
+          fill="#f8fafc"
+        />
+        <circle cx="15" cy="35" r="5.5" fill="#ffffff" />
+      </svg>
+
+      <svg class="ny-decor ny-header-snow" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="topSnowFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="72%" stop-color="#f1f5f9" />
+            <stop offset="100%" stop-color="#dbeafe" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,19 C28,12 68,6 115,10 C158,13 196,4 252,7 C308,10 344,3 402,6 C458,9 505,4 552,10 C576,13 592,16 600,19 L586,20.5 C566,22 548,19 520,21 C485,23 455,19 422,20.5 C382,22 350,19 310,21 C268,23 230,19 190,20.5 C150,22 115,19 75,21 C45,22 20,20 0,19 Z"
+          fill="url(#topSnowFill)"
+        />
+      </svg>
+
       <div class="title-group">
         <h1>10 - Г клас • Розклад</h1>
         <div class="clock" id="clock">Завантаження...</div>
       </div>
 
       <div class="header-controls">
-        <div class="theme-menu-wrap" id="themeMenuWrap">
+        <div class="settings-menu-wrap" id="settingsMenuWrap">
           <button
-            class="theme-trigger"
-            id="themeTrigger"
+            class="settings-trigger"
+            id="settingsTrigger"
             type="button"
             aria-haspopup="true"
             aria-expanded="false"
-            onclick="toggleThemeMenu()"
+            onclick="toggleSettingsMenu()"
           >
             <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
-            <span id="themeTriggerLabel">Dark / Blue</span>
-            <span class="theme-active-dot" aria-hidden="true"></span>
+            <span>Settings</span>
+            <span class="settings-active-dot" aria-hidden="true"></span>
           </button>
 
-          <div class="theme-dropdown" role="menu" aria-label="Themes">
-            <div>
-              <div class="theme-group-label">Base</div>
-              <div class="base-grid">
-                <button class="base-option" type="button" data-base-choice="dark" onclick="setThemeBase('dark')">
-                  <span class="base-swatch dark"></span> Dark
-                </button>
-                <button class="base-option" type="button" data-base-choice="white" onclick="setThemeBase('white')">
-                  <span class="base-swatch white"></span> White
-                </button>
-              </div>
+          <div class="settings-dropdown" role="menu" aria-label="Settings">
+            <div class="settings-section-title">
+              <span>Themes</span>
+              <span class="settings-section-meta" id="themeActiveLabel">Dark / Blue</span>
             </div>
 
-            <div>
-              <div class="theme-group-label">Additional Color</div>
-              <div class="color-grid">
-                <button class="theme-option" type="button" data-color-choice="mono" onclick="setThemeColor('mono')">
-                  <span class="swatch" data-swatch="mono"></span> Mono
-                </button>
-                <button class="theme-option" type="button" data-color-choice="blue" onclick="setThemeColor('blue')">
-                  <span class="swatch" data-swatch="blue"></span> Blue
-                </button>
-                <button class="theme-option" type="button" data-color-choice="red" onclick="setThemeColor('red')">
-                  <span class="swatch" data-swatch="red"></span> Red
-                </button>
-                <button class="theme-option" type="button" data-color-choice="green" onclick="setThemeColor('green')">
-                  <span class="swatch" data-swatch="green"></span> Green
-                </button>
-                <button class="theme-option" type="button" data-color-choice="purple" onclick="setThemeColor('purple')">
-                  <span class="swatch" data-swatch="purple"></span> Purple
-                </button>
-                <button class="theme-option" type="button" data-color-choice="yellow" onclick="setThemeColor('yellow')">
-                  <span class="swatch" data-swatch="yellow"></span> Yellow
-                </button>
-                <button class="theme-option" type="button" data-color-choice="pink" onclick="setThemeColor('pink')">
-                  <span class="swatch" data-swatch="pink"></span> Pink
-                </button>
-                <button class="theme-option" type="button" data-color-choice="orange" onclick="setThemeColor('orange')">
-                  <span class="swatch" data-swatch="orange"></span> Orange
-                </button>
+            <div class="standard-theme-controls" id="standardThemeControls">
+              <div>
+                <div class="theme-group-label">Base</div>
+                <div class="base-grid">
+                  <button class="base-option" type="button" data-base-choice="dark" onclick="setThemeBase('dark')">
+                    <span class="base-swatch dark"></span> Dark
+                  </button>
+                  <button class="base-option" type="button" data-base-choice="white" onclick="setThemeBase('white')">
+                    <span class="base-swatch white"></span> White
+                  </button>
+                </div>
               </div>
+
+              <div>
+                <div class="theme-group-label">Additional Color</div>
+                <div class="color-grid">
+                  <button class="theme-option" type="button" data-color-choice="mono" onclick="setThemeColor('mono')">
+                    <span class="swatch" data-swatch="mono"></span> Mono
+                  </button>
+                  <button class="theme-option" type="button" data-color-choice="blue" onclick="setThemeColor('blue')">
+                    <span class="swatch" data-swatch="blue"></span> Blue
+                  </button>
+                  <button class="theme-option" type="button" data-color-choice="red" onclick="setThemeColor('red')">
+                    <span class="swatch" data-swatch="red"></span> Red
+                  </button>
+                  <button class="theme-option" type="button" data-color-choice="green" onclick="setThemeColor('green')">
+                    <span class="swatch" data-swatch="green"></span> Green
+                  </button>
+                  <button class="theme-option" type="button" data-color-choice="purple" onclick="setThemeColor('purple')">
+                    <span class="swatch" data-swatch="purple"></span> Purple
+                  </button>
+                  <button class="theme-option" type="button" data-color-choice="yellow" onclick="setThemeColor('yellow')">
+                    <span class="swatch" data-swatch="yellow"></span> Yellow
+                  </button>
+                  <button class="theme-option" type="button" data-color-choice="pink" onclick="setThemeColor('pink')">
+                    <span class="swatch" data-swatch="pink"></span> Pink
+                  </button>
+                  <button class="theme-option" type="button" data-color-choice="orange" onclick="setThemeColor('orange')">
+                    <span class="swatch" data-swatch="orange"></span> Orange
+                  </button>
+                </div>
+              </div>
+
+              <label class="setting-toggle">
+                <span>Tinted background</span>
+                <input id="tintCheckbox" type="checkbox" onchange="setThemeTinted(this.checked)" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
             </div>
 
-            <label class="tint-toggle">
-              <span>Tinted background</span>
-              <input id="tintCheckbox" type="checkbox" onchange="setThemeTinted(this.checked)" />
-              <span class="tint-switch" aria-hidden="true"></span>
-            </label>
+            <div class="settings-divider"></div>
+
+            <div>
+              <div class="theme-group-label">Special & Effects</div>
+
+              <label class="setting-toggle">
+                <span class="setting-toggle-text">
+                  <span class="setting-toggle-label">🎅 New Year</span>
+                  <span class="setting-toggle-sub">Author: В.Шевченко • Auto-off after Jan 15</span>
+                </span>
+                <input id="newYearCheckbox" type="checkbox" onchange="setNewYearToggle(this.checked)" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="setting-toggle" style="margin-top: 8px;">
+                <span class="setting-toggle-label">❄️ Snowfall</span>
+                <input id="snowCheckbox" type="checkbox" onchange="setSnowEnabled(this.checked)" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -1327,17 +1894,24 @@
       </div>
     </header>
 
-    <!-- Current / Next Lesson Card -->
-    <section class="hero-card" id="heroCard"></section>
+    <div class="cards-stack" id="cardsStack">
+      <svg class="ny-decor ny-garland-left" id="nyGarlandLeft" aria-hidden="true"></svg>
 
-    <!-- Full Schedule -->
-    <section class="schedule-card">
-      <div class="day-tabs" id="dayTabs"></div>
-      <div class="lesson-list" id="lessonList"></div>
-    </section>
+      <!-- Current / Next Lesson Card -->
+      <section class="hero-card" id="heroCard">
+        <div id="heroContent"></div>
+      </section>
+
+      <!-- Full Schedule -->
+      <section class="schedule-card">
+        <div class="day-tabs" id="dayTabs"></div>
+        <div class="lesson-list" id="lessonList"></div>
+      </section>
+    </div>
   </div>
 
   <script>
+    const rootEl = document.documentElement;
     const THEME_BASES = ["dark", "white"];
     const THEME_COLORS = ["mono", "blue", "red", "green", "purple", "yellow", "pink", "orange"];
     const COLOR_LABELS = {
@@ -1351,85 +1925,382 @@
       orange: "Orange"
     };
 
+    /* Cached state to avoid redundant localStorage reads & DOM queries */
+    let cachedHolidayExpiresAt = null;
+    try {
+      const rawHoliday = localStorage.getItem("schedule_holiday_v2");
+      if (rawHoliday) {
+        const parsed = JSON.parse(rawHoliday);
+        if (parsed && typeof parsed.expiresAt === "number") {
+          cachedHolidayExpiresAt = parsed.expiresAt;
+        }
+      }
+    } catch (_) {}
+
+    let cachedWeekOffset = 0;
+    try {
+      cachedWeekOffset = localStorage.getItem("schedule_week_offset") === "1" ? 1 : 0;
+    } catch (_) {}
+
+    function getNewYearExpiryTimestamp(now = new Date()) {
+      const year = (now.getMonth() === 0 && now.getDate() <= 15)
+        ? now.getFullYear()
+        : now.getFullYear() + 1;
+      return new Date(year, 0, 16, 0, 0, 0, 0).getTime();
+    }
+
+    function saveHolidayStorage(mode, customColors) {
+      try {
+        const expiresAt = mode === "none" ? null : getNewYearExpiryTimestamp();
+        cachedHolidayExpiresAt = expiresAt;
+        localStorage.setItem(
+          "schedule_holiday_v2",
+          JSON.stringify({ mode, expiresAt, customColors: Boolean(customColors) })
+        );
+      } catch (_) {}
+    }
+
     function getThemeState() {
-      const root = document.documentElement;
-      const base = THEME_BASES.includes(root.getAttribute("data-base")) ? root.getAttribute("data-base") : "dark";
-      const color = THEME_COLORS.includes(root.getAttribute("data-color")) ? root.getAttribute("data-color") : "blue";
-      const tinted = root.getAttribute("data-tinted") === "true";
-      return { base, color, tinted };
+      const base = THEME_BASES.includes(rootEl.getAttribute("data-base")) ? rootEl.getAttribute("data-base") : "dark";
+      const color = THEME_COLORS.includes(rootEl.getAttribute("data-color")) ? rootEl.getAttribute("data-color") : "blue";
+      const tinted = rootEl.getAttribute("data-tinted") === "true";
+      const holiday = rootEl.getAttribute("data-holiday") === "new-year" ? "new-year" : "none";
+      const customColors = rootEl.getAttribute("data-custom-colors") === "true";
+      return { base, color, tinted, holiday, customColors };
+    }
+
+    function setNewYearToggle(checked) {
+      const nextMode = checked ? "new-year" : "none";
+      rootEl.setAttribute("data-holiday", nextMode);
+      rootEl.setAttribute("data-custom-colors", "false");
+      saveHolidayStorage(nextMode, false);
+      updateThemeUI(getThemeState());
+      Snowfall.updateColor();
+      renderLeftGarland(true);
     }
 
     function applyThemeState({ base, color, tinted }) {
-      const root = document.documentElement;
-      root.setAttribute("data-base", base);
-      root.setAttribute("data-color", color);
-      root.setAttribute("data-tinted", String(tinted));
-      localStorage.setItem("schedule_theme_v2", JSON.stringify({ base, color, tinted }));
-      updateThemeUI({ base, color, tinted });
+      rootEl.setAttribute("data-base", base);
+      rootEl.setAttribute("data-color", color);
+      rootEl.setAttribute("data-tinted", String(tinted));
+      try {
+        localStorage.setItem("schedule_theme_v2", JSON.stringify({ base, color, tinted }));
+      } catch (_) {}
+
+      const holiday = rootEl.getAttribute("data-holiday") || "none";
+      if (holiday !== "none") {
+        rootEl.setAttribute("data-custom-colors", "true");
+        saveHolidayStorage(holiday, true);
+      }
+
+      updateThemeUI(getThemeState());
+      Snowfall.updateColor();
     }
 
-    function updateThemeUI({ base, color, tinted }) {
+    function updateThemeUI({ base, color, tinted, holiday, customColors }) {
       document.querySelectorAll(".base-option").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.baseChoice === base);
       });
       document.querySelectorAll(".theme-option").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.colorChoice === color);
       });
+
       const tintCheckbox = document.getElementById("tintCheckbox");
       if (tintCheckbox) tintCheckbox.checked = tinted;
 
-      const labelEl = document.getElementById("themeTriggerLabel");
+      const newYearCheckbox = document.getElementById("newYearCheckbox");
+      if (newYearCheckbox) newYearCheckbox.checked = holiday === "new-year";
+
+      const labelEl = document.getElementById("themeActiveLabel");
       if (labelEl) {
         const baseName = base === "white" ? "White" : "Dark";
-        labelEl.textContent = color === "mono" ? baseName : `${baseName} / ${COLOR_LABELS[color]}`;
+        const stdLabel = color === "mono" ? baseName : `${baseName} / ${COLOR_LABELS[color]}`;
+        if (holiday === "new-year") {
+          labelEl.textContent = customColors ? `New Year (${stdLabel})` : "New Year";
+        } else {
+          labelEl.textContent = stdLabel;
+        }
       }
     }
 
     function setThemeBase(base) {
       if (!THEME_BASES.includes(base)) return;
-      const current = getThemeState();
-      applyThemeState({ ...current, base });
+      applyThemeState({ ...getThemeState(), base });
     }
 
     function setThemeColor(color) {
       if (!THEME_COLORS.includes(color)) return;
-      const current = getThemeState();
-      applyThemeState({ ...current, color });
+      applyThemeState({ ...getThemeState(), color });
     }
 
     function setThemeTinted(tinted) {
-      const current = getThemeState();
-      applyThemeState({ ...current, tinted: Boolean(tinted) });
+      applyThemeState({ ...getThemeState(), tinted: Boolean(tinted) });
     }
 
-    function toggleThemeMenu() {
-      const wrap = document.getElementById("themeMenuWrap");
-      const trigger = document.getElementById("themeTrigger");
-      const isOpen = wrap.classList.toggle("open");
-      trigger.setAttribute("aria-expanded", String(isOpen));
+    const settingsMenuWrap = document.getElementById("settingsMenuWrap");
+    const settingsTrigger = document.getElementById("settingsTrigger");
+
+    function toggleSettingsMenu() {
+      const isOpen = settingsMenuWrap.classList.toggle("open");
+      settingsTrigger.setAttribute("aria-expanded", String(isOpen));
     }
 
-    function closeThemeMenu() {
-      const wrap = document.getElementById("themeMenuWrap");
-      const trigger = document.getElementById("themeTrigger");
-      if (wrap.classList.contains("open")) {
-        wrap.classList.remove("open");
-        trigger.setAttribute("aria-expanded", "false");
+    function closeSettingsMenu() {
+      if (settingsMenuWrap.classList.contains("open")) {
+        settingsMenuWrap.classList.remove("open");
+        settingsTrigger.setAttribute("aria-expanded", "false");
       }
     }
 
     document.addEventListener("click", (e) => {
-      const wrap = document.getElementById("themeMenuWrap");
-      if (wrap && !wrap.contains(e.target)) {
-        closeThemeMenu();
+      if (!settingsMenuWrap.contains(e.target)) {
+        closeSettingsMenu();
       }
     });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeThemeMenu();
+        closeSettingsMenu();
       }
     });
+
+    /* Continuous Full Left-Side Garland Builder (ResizeObserver driven, zero polling) */
+    const cardsStackEl = document.getElementById("cardsStack");
+    const nyGarlandSvg = document.getElementById("nyGarlandLeft");
+    let lastGarlandHeight = 0;
+
+    function renderLeftGarland(force = false) {
+      if (rootEl.getAttribute("data-holiday") !== "new-year") return;
+      if (!cardsStackEl || !nyGarlandSvg) return;
+
+      const totalH = Math.max(220, cardsStackEl.offsetHeight + 20);
+      if (!force && Math.abs(totalH - lastGarlandHeight) < 4) return;
+      lastGarlandHeight = totalH;
+
+      const palette = [
+        { glow: "url(#nyGlowRed)", fill: "#ff4d4d", cls: "ny-bulb-a" },
+        { glow: "url(#nyGlowBlue)", fill: "#60a5fa", cls: "ny-bulb-b" },
+        { glow: "url(#nyGlowYellow)", fill: "#fde047", cls: "ny-bulb-c" },
+        { glow: "url(#nyGlowGreen)", fill: "#4ade80", cls: "ny-bulb-a" }
+      ];
+
+      const step = 30;
+      const startY = 14;
+      const endY = totalH - 14;
+      let pathD = "";
+      for (let y = startY; y <= endY; y += 6) {
+        const x = 25 + Math.sin((y - startY) * 0.055) * 7.5;
+        pathD += `${y === startY ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)} `;
+      }
+
+      let bulbsHtml = "";
+      let idx = 0;
+      for (let y = startY + 8; y <= endY - 8; y += step) {
+        const x = (25 + Math.sin((y - startY) * 0.055) * 7.5).toFixed(1);
+        const ys = y.toFixed(1);
+        const b = palette[idx & 3];
+        bulbsHtml += `<g class="${b.cls}"><circle cx="${x}" cy="${ys}" r="15" fill="${b.glow}"/><circle cx="${x}" cy="${ys}" r="4.4" fill="${b.fill}"/><circle cx="${x}" cy="${ys}" r="2" fill="#fff"/></g>`;
+        idx++;
+      }
+
+      nyGarlandSvg.setAttribute("viewBox", `0 0 58 ${totalH}`);
+      nyGarlandSvg.innerHTML =
+        `<path d="${pathD}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5.5" stroke-linecap="round"/>` +
+        `<path d="${pathD}" fill="none" stroke="#18181b" stroke-width="2.4" stroke-linecap="round"/>` +
+        bulbsHtml;
+    }
+
+    if (typeof ResizeObserver !== "undefined" && cardsStackEl) {
+      let garlandRaf = null;
+      const ro = new ResizeObserver(() => {
+        if (garlandRaf !== null || rootEl.getAttribute("data-holiday") !== "new-year") return;
+        garlandRaf = requestAnimationFrame(() => {
+          garlandRaf = null;
+          renderLeftGarland(false);
+        });
+      });
+      ro.observe(cardsStackEl);
+    }
+
+    /* Optimized Snowfall Effect: 4 batched opacity buckets, cached RGB, hidden-tab suspension */
+    const Snowfall = (function () {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const BUCKET_OPACITIES = [0.40, 0.56, 0.72, 0.88];
+      const buckets = [[], [], [], []];
+      const bucketColors = ["", "", "", ""];
+
+      let rafId = null;
+      let width = 0;
+      let height = 0;
+      let lastTime = 0;
+      let enabled = false;
+      let running = false;
+
+      function updateColor() {
+        const snowRgb = getComputedStyle(rootEl).getPropertyValue("--snow-rgb").trim() || "255, 255, 255";
+        for (let i = 0; i < 4; i++) {
+          bucketColors[i] = `rgba(${snowRgb}, ${BUCKET_OPACITIES[i]})`;
+        }
+      }
+
+      function createFlake(randomY) {
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -10,
+          radius: 1.5 + Math.random() * 3.4,
+          speedY: 28 + Math.random() * 48,
+          driftAmp: 12 + Math.random() * 24,
+          driftFreq: 0.6 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          bucket: (Math.random() * 4) | 0
+        };
+      }
+
+      function totalFlakes() {
+        return buckets[0].length + buckets[1].length + buckets[2].length + buckets[3].length;
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = Math.min(135, Math.max(45, Math.floor((width * height) / 13500)));
+        let count = totalFlakes();
+        while (count < targetCount) {
+          const f = createFlake(true);
+          buckets[f.bucket].push(f);
+          count++;
+        }
+        while (count > targetCount) {
+          for (let b = 0; b < 4 && count > targetCount; b++) {
+            if (buckets[b].length) {
+              buckets[b].pop();
+              count--;
+            }
+          }
+        }
+      }
+
+      function tick(timestamp) {
+        if (!running) return;
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTime) * 0.001);
+        lastTime = timestamp;
+        const timeSec = timestamp * 0.001;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let b = 0; b < 4; b++) {
+          const list = buckets[b];
+          const len = list.length;
+          if (!len) continue;
+
+          ctx.fillStyle = bucketColors[b];
+          ctx.beginPath();
+          for (let i = 0; i < len; i++) {
+            const f = list[i];
+            f.y += f.speedY * dt;
+            f.x += Math.sin(timeSec * f.driftFreq + f.phase) * f.driftAmp * dt;
+
+            if (f.y > height + 10) {
+              f.y = -10;
+              f.x = Math.random() * width;
+            } else if (f.x > width + 10) {
+              f.x = -10;
+            } else if (f.x < -10) {
+              f.x = width + 10;
+            }
+
+            ctx.moveTo(f.x + f.radius, f.y);
+            ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function resumeLoop() {
+        if (!enabled || running || document.hidden) return;
+        running = true;
+        canvas.classList.add("active");
+        updateColor();
+        resize();
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function pauseLoop(clearCanvas) {
+        running = false;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (clearCanvas) {
+          canvas.classList.remove("active");
+          ctx.clearRect(0, 0, width, height);
+        }
+      }
+
+      function start() {
+        enabled = true;
+        resumeLoop();
+      }
+
+      function stop() {
+        enabled = false;
+        pauseLoop(true);
+      }
+
+      function handleVisibility() {
+        if (document.hidden) {
+          pauseLoop(false);
+        } else if (enabled) {
+          resumeLoop();
+        }
+      }
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        if (!running) return;
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 100);
+      });
+
+      return { start, stop, updateColor, handleVisibility };
+    })();
+
+    function getSnowEnabled() {
+      try {
+        const saved = localStorage.getItem("schedule_snow_enabled");
+        return saved === null ? true : saved === "true";
+      } catch (_) {
+        return true;
+      }
+    }
+
+    function applySnowState(enabled) {
+      const snowCheckbox = document.getElementById("snowCheckbox");
+      if (snowCheckbox) snowCheckbox.checked = enabled;
+      if (enabled) {
+        Snowfall.start();
+      } else {
+        Snowfall.stop();
+      }
+    }
+
+    function setSnowEnabled(enabled) {
+      const next = Boolean(enabled);
+      try {
+        localStorage.setItem("schedule_snow_enabled", String(next));
+      } catch (_) {}
+      applySnowState(next);
+    }
 
     const BELLS = {
       1: { start: "08:30", end: "09:15" },
@@ -1441,6 +2312,21 @@
       7: { start: "14:05", end: "14:50" },
       8: { start: "15:00", end: "15:45" }
     };
+
+    function toSeconds(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 3600 + m * 60;
+    }
+
+    const BELLS_SEC = {};
+    for (const k in BELLS) {
+      BELLS_SEC[k] = {
+        start: BELLS[k].start,
+        end: BELLS[k].end,
+        startSec: toSeconds(BELLS[k].start),
+        endSec: toSeconds(BELLS[k].end)
+      };
+    }
 
     const LINKS = {
       nadonMov: "https://us04web.zoom.us/j/73362081674?pwd=4maUSaNLyaDxZiAgP4NZT5XsDa41zV.1",
@@ -1458,7 +2344,6 @@
       kurylo: "https://meet.google.com/kwg-rsqk-nix"
     };
 
-    // dayIndex: 1 = Понеділок ... 5 = П'ятниця
     const SCHEDULE = {
       1: [
         { num: 1, subject: "Українська мова", teacher: "Надьон В.В.", link: LINKS.nadonMov, week: "all" },
@@ -1519,64 +2404,60 @@
       5: "П'ятниця"
     };
 
-    // Week parity logic: automatically flips every Saturday
+    const DAY_LESSONS_CACHE = {};
+    function getDayLessons(dayNum, weekType) {
+      const key = `${dayNum}:${weekType}`;
+      if (DAY_LESSONS_CACHE[key]) return DAY_LESSONS_CACHE[key];
+      const raw = SCHEDULE[dayNum] || [];
+      const computed = raw
+        .filter((l) => l.week === "all" || l.week === weekType)
+        .map((l) => {
+          const bell = BELLS_SEC[l.num];
+          return {
+            ...l,
+            start: bell.start,
+            end: bell.end,
+            startSec: bell.startSec,
+            endSec: bell.endSec,
+            platform: l.link.includes("meet.google.com") ? "Google Meet" : "Zoom"
+          };
+        });
+      DAY_LESSONS_CACHE[key] = computed;
+      return computed;
+    }
+
+    const EPOCH_SATURDAY_UTC = Date.UTC(2026, 10, 14);
     function getWeekIndex(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
       const daysSinceSaturday = (d.getDay() + 1) % 7;
       d.setDate(d.getDate() - daysSinceSaturday);
       const utcSaturday = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-      const epochSaturday = Date.UTC(2026, 10, 14);
-      return Math.round((utcSaturday - epochSaturday) / (7 * 86400000));
-    }
-
-    function getWeekOffset() {
-      const saved = localStorage.getItem("schedule_week_offset");
-      return saved === "1" ? 1 : 0;
+      return Math.round((utcSaturday - EPOCH_SATURDAY_UTC) / 604800000);
     }
 
     function getCurrentWeekType(date = new Date()) {
-      const idx = getWeekIndex(date) + getWeekOffset();
+      const idx = getWeekIndex(date) + cachedWeekOffset;
       return Math.abs(idx) % 2 === 0 ? "чис" : "знам";
     }
 
     function setWeek(targetType) {
-      const current = getCurrentWeekType();
-      if (current !== targetType) {
-        const nextOffset = getWeekOffset() === 0 ? 1 : 0;
-        localStorage.setItem("schedule_week_offset", String(nextOffset));
+      if (getCurrentWeekType() !== targetType) {
+        cachedWeekOffset = cachedWeekOffset === 0 ? 1 : 0;
+        try {
+          localStorage.setItem("schedule_week_offset", String(cachedWeekOffset));
+        } catch (_) {}
       }
       render();
     }
 
-    function toSeconds(hhmm) {
-      const [h, m] = hhmm.split(":").map(Number);
-      return h * 3600 + m * 60;
-    }
+    const pad2 = (n) => (n < 10 ? "0" + n : String(n));
 
     function formatCountdown(totalSec) {
-      const s = Math.max(0, Math.floor(totalSec));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
+      const s = Math.max(0, totalSec | 0);
+      const h = (s / 3600) | 0;
+      const m = ((s % 3600) / 60) | 0;
       const sec = s % 60;
-      const pad = (n) => String(n).padStart(2, "0");
-      return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
-    }
-
-    function getDayLessons(dayNum, weekType) {
-      const raw = SCHEDULE[dayNum] || [];
-      return raw
-        .filter((l) => l.week === "all" || l.week === weekType)
-        .map((l) => ({
-          ...l,
-          start: BELLS[l.num].start,
-          end: BELLS[l.num].end,
-          startSec: toSeconds(BELLS[l.num].start),
-          endSec: toSeconds(BELLS[l.num].end)
-        }));
-    }
-
-    function getPlatformLabel(url) {
-      return url.includes("meet.google.com") ? "Google Meet" : "Zoom";
+      return h > 0 ? `${h}:${pad2(m)}:${pad2(sec)}` : `${pad2(m)}:${pad2(sec)}`;
     }
 
     function copyLink(url, btn) {
@@ -1593,31 +2474,77 @@
     })();
 
     function selectDay(day) {
+      if (selectedDay === day) return;
       selectedDay = day;
-      renderSchedule();
+      renderSchedule(new Date(), getCurrentWeekType());
     }
 
-    function renderHero() {
-      const now = new Date();
+    /* Cached DOM references and state keys for diffed updates */
+    const clockEl = document.getElementById("clock");
+    const btnChis = document.getElementById("btnChis");
+    const btnZnam = document.getElementById("btnZnam");
+    const heroCard = document.getElementById("heroCard");
+    const heroContent = document.getElementById("heroContent");
+    const tabsEl = document.getElementById("dayTabs");
+    const listEl = document.getElementById("lessonList");
+
+    const dateFormatter = new Intl.DateTimeFormat("uk-UA", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    });
+
+    let clockDateNode = null;
+    let clockTimeNode = null;
+    let lastDateKey = "";
+    let lastWeekBtnState = "";
+    let lastHeroKey = "";
+    let heroTimerNode = null;
+    let heroProgressNode = null;
+
+    /* Build static day tab buttons once */
+    const tabButtons = {};
+    (function initDayTabs() {
+      const frag = document.createDocumentFragment();
+      for (let d = 1; d <= 5; d++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-tab";
+        btn.textContent = DAY_NAMES[d];
+        btn.addEventListener("click", () => selectDay(d));
+        tabButtons[d] = btn;
+        frag.appendChild(btn);
+      }
+      tabsEl.appendChild(frag);
+    })();
+
+    let lastTabsKey = "";
+    let lastListContentKey = "";
+    let lastListHighlightKey = "";
+
+    function renderClockAndWeek(now, weekType) {
+      if (weekType !== lastWeekBtnState) {
+        lastWeekBtnState = weekType;
+        btnChis.classList.toggle("active", weekType === "чис");
+        btnZnam.classList.toggle("active", weekType === "знам");
+      }
+
+      const dateKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      if (dateKey !== lastDateKey) {
+        lastDateKey = dateKey;
+        if (!clockDateNode) {
+          clockEl.innerHTML = `<span id="clockDate"></span> • <span class="clock-time" id="clockTime"></span>`;
+          clockDateNode = document.getElementById("clockDate");
+          clockTimeNode = document.getElementById("clockTime");
+        }
+        clockDateNode.textContent = dateFormatter.format(now);
+      }
+      clockTimeNode.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+    }
+
+    function renderHero(now, weekType) {
       const day = now.getDay();
-      const weekType = getCurrentWeekType(now);
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      const hero = document.getElementById("heroCard");
-
-      document.getElementById("btnChis").classList.toggle("active", weekType === "чис");
-      document.getElementById("btnZnam").classList.toggle("active", weekType === "знам");
-
-      const formattedDate = now.toLocaleDateString("uk-UA", {
-        weekday: "long",
-        day: "numeric",
-        month: "long"
-      });
-      const formattedTime = now.toLocaleTimeString("uk-UA", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-      document.getElementById("clock").innerHTML = `${formattedDate} • <span class="clock-time">${formattedTime}</span>`;
 
       if (day >= 1 && day <= 5) {
         const lessons = getDayLessons(day, weekType);
@@ -1629,73 +2556,90 @@
           const elapsed = nowSec - current.startSec;
           const remaining = current.endSec - nowSec;
           const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
+          const key = `live:${day}:${weekType}:${current.num}:${nextToday ? nextToday.num : "end"}`;
 
-          hero.className = "hero-card live";
-          hero.innerHTML = `
-            <div class="status-row">
-              <span class="badge live"><span class="dot"></span> Зараз триває • ${current.num} урок</span>
-              <span class="timer">Залишилось: ${formatCountdown(remaining)}</span>
-            </div>
-            <div class="hero-subject">${current.subject}</div>
-            <div class="hero-meta">
-              <span class="hero-time">🕒 ${current.start} – ${current.end}</span>
-              <span class="hero-teacher">👩‍🏫 ${current.teacher}</span>
-              <span>💻 ${getPlatformLabel(current.link)}</span>
-            </div>
-            <div class="progress-wrap">
-              <div class="progress-bar" style="width: ${pct.toFixed(1)}%"></div>
-            </div>
-            <div class="hero-actions">
-              <a class="btn-join" href="${current.link}" target="_blank" rel="noopener noreferrer">
-                Приєднатися до уроку ↗
-              </a>
-              <button class="btn-copy" type="button" onclick="copyLink('${current.link}', this)">
-                Копіювати посилання
-              </button>
-            </div>
-            ${nextToday ? `
-              <div class="next-preview">
-                <span>Наступний (<span class="time-highlight">${nextToday.start}</span>): <strong>${nextToday.subject}</strong> (<span class="teacher-soft">${nextToday.teacher}</span>)</span>
-                <a href="${nextToday.link}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
+          if (key !== lastHeroKey) {
+            lastHeroKey = key;
+            heroCard.className = "hero-card live";
+            heroContent.innerHTML = `
+              <div class="status-row">
+                <span class="badge live"><span class="dot"></span> Зараз триває • ${current.num} урок</span>
+                <span class="timer" id="heroTimer">Залишилось: ${formatCountdown(remaining)}</span>
               </div>
-            ` : `
-              <div class="next-preview">
-                <span>Це останній урок на сьогодні 🎉</span>
+              <div class="hero-subject">${current.subject}</div>
+              <div class="hero-meta">
+                <span class="hero-time">🕒 ${current.start} – ${current.end}</span>
+                <span class="hero-teacher">👩‍🏫 ${current.teacher}</span>
+                <span>💻 ${current.platform}</span>
               </div>
-            `}
-          `;
+              <div class="progress-wrap">
+                <div class="progress-bar" id="heroProgress" style="width: ${pct.toFixed(1)}%"></div>
+              </div>
+              <div class="hero-actions">
+                <a class="btn-join" href="${current.link}" target="_blank" rel="noopener noreferrer">
+                  Приєднатися до уроку ↗
+                </a>
+                <button class="btn-copy" type="button" onclick="copyLink('${current.link}', this)">
+                  Копіювати посилання
+                </button>
+              </div>
+              ${nextToday ? `
+                <div class="next-preview">
+                  <span>Наступний (<span class="time-highlight">${nextToday.start}</span>): <strong>${nextToday.subject}</strong> (<span class="teacher-soft">${nextToday.teacher}</span>)</span>
+                  <a href="${nextToday.link}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
+                </div>
+              ` : `
+                <div class="next-preview">
+                  <span>Це останній урок на сьогодні 🎉</span>
+                </div>
+              `}
+            `;
+            heroTimerNode = document.getElementById("heroTimer");
+            heroProgressNode = document.getElementById("heroProgress");
+          } else {
+            heroTimerNode.textContent = `Залишилось: ${formatCountdown(remaining)}`;
+            heroProgressNode.style.width = `${pct.toFixed(1)}%`;
+          }
           return;
         }
 
         if (nextToday) {
           const isBeforeSchool = nowSec < lessons[0].startSec;
           const waitSec = nextToday.startSec - nowSec;
+          const key = `break:${day}:${weekType}:${isBeforeSchool ? 1 : 0}:${nextToday.num}`;
 
-          hero.className = "hero-card break";
-          hero.innerHTML = `
-            <div class="status-row">
-              <span class="badge break">
-                <span class="dot"></span>
-                ${isBeforeSchool ? "Уроки ще не почались" : "Зараз перерва"}
-              </span>
-              <span class="timer">Початок через: ${formatCountdown(waitSec)}</span>
-            </div>
-            <div class="hero-subject">Наступний: ${nextToday.subject}</div>
-            <div class="hero-meta">
-              <span>📌 ${nextToday.num} урок</span>
-              <span class="hero-time">🕒 ${nextToday.start} – ${nextToday.end}</span>
-              <span class="hero-teacher">👩‍🏫 ${nextToday.teacher}</span>
-              <span>💻 ${getPlatformLabel(nextToday.link)}</span>
-            </div>
-            <div class="hero-actions">
-              <a class="btn-join" href="${nextToday.link}" target="_blank" rel="noopener noreferrer">
-                Приєднатися до ${nextToday.num} уроку ↗
-              </a>
-              <button class="btn-copy" type="button" onclick="copyLink('${nextToday.link}', this)">
-                Копіювати посилання
-              </button>
-            </div>
-          `;
+          if (key !== lastHeroKey) {
+            lastHeroKey = key;
+            heroCard.className = "hero-card break";
+            heroContent.innerHTML = `
+              <div class="status-row">
+                <span class="badge break">
+                  <span class="dot"></span>
+                  ${isBeforeSchool ? "Уроки ще не почались" : "Зараз перерва"}
+                </span>
+                <span class="timer" id="heroTimer">Початок через: ${formatCountdown(waitSec)}</span>
+              </div>
+              <div class="hero-subject">Наступний: ${nextToday.subject}</div>
+              <div class="hero-meta">
+                <span>📌 ${nextToday.num} урок</span>
+                <span class="hero-time">🕒 ${nextToday.start} – ${nextToday.end}</span>
+                <span class="hero-teacher">👩‍🏫 ${nextToday.teacher}</span>
+                <span>💻 ${nextToday.platform}</span>
+              </div>
+              <div class="hero-actions">
+                <a class="btn-join" href="${nextToday.link}" target="_blank" rel="noopener noreferrer">
+                  Приєднатися до ${nextToday.num} уроку ↗
+                </a>
+                <button class="btn-copy" type="button" onclick="copyLink('${nextToday.link}', this)">
+                  Копіювати посилання
+                </button>
+              </div>
+            `;
+            heroTimerNode = document.getElementById("heroTimer");
+            heroProgressNode = null;
+          } else {
+            heroTimerNode.textContent = `Початок через: ${formatCountdown(waitSec)}`;
+          }
           return;
         }
       }
@@ -1710,9 +2654,15 @@
       const futureWeekType = getCurrentWeekType(futureDate);
       const nextLessons = getDayLessons(nextDay, futureWeekType);
       const firstNext = nextLessons[0];
+      const key = `idle:${day}:${weekType}:${nextDay}:${futureWeekType}:${firstNext ? firstNext.num : "none"}`;
 
-      hero.className = "hero-card";
-      hero.innerHTML = `
+      if (key === lastHeroKey) return;
+      lastHeroKey = key;
+      heroTimerNode = null;
+      heroProgressNode = null;
+
+      heroCard.className = "hero-card";
+      heroContent.innerHTML = `
         <div class="status-row">
           <span class="badge idle">${day === 0 || day === 6 ? "Вихідний день" : "Уроки на сьогодні закінчились"}</span>
           <span class="timer">Тиждень: ${weekType === "чис" ? "Чисельник" : "Знаменник"}</span>
@@ -1727,64 +2677,122 @@
       `;
     }
 
-    function renderSchedule() {
-      const now = new Date();
+    function renderSchedule(now, weekType) {
       const today = now.getDay();
-      const weekType = getCurrentWeekType(now);
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 
-      const tabsEl = document.getElementById("dayTabs");
-      tabsEl.innerHTML = [1, 2, 3, 4, 5].map((d) => {
-        const classes = [
-          "day-tab",
-          selectedDay === d ? "active" : "",
-          today === d ? "today-mark" : ""
-        ].filter(Boolean).join(" ");
-        return `<button class="${classes}" type="button" onclick="selectDay(${d})">${DAY_NAMES[d]}</button>`;
-      }).join("");
+      const tabsKey = `${selectedDay}:${today}`;
+      if (tabsKey !== lastTabsKey) {
+        lastTabsKey = tabsKey;
+        for (let d = 1; d <= 5; d++) {
+          const btn = tabButtons[d];
+          btn.classList.toggle("active", selectedDay === d);
+          btn.classList.toggle("today-mark", today === d);
+        }
+      }
 
       const lessons = getDayLessons(selectedDay, weekType);
-      const nextToday = selectedDay === today ? lessons.find((l) => l.startSec > nowSec) : null;
-      const hasCurrent = selectedDay === today && lessons.some((l) => nowSec >= l.startSec && nowSec < l.endSec);
+      let currentNum = -1;
+      let nextNum = -1;
+      if (selectedDay === today) {
+        const cur = lessons.find((l) => nowSec >= l.startSec && nowSec < l.endSec);
+        if (cur) {
+          currentNum = cur.num;
+        } else {
+          const nxt = lessons.find((l) => l.startSec > nowSec);
+          if (nxt) nextNum = nxt.num;
+        }
+      }
 
-      const listEl = document.getElementById("lessonList");
-      listEl.innerHTML = lessons.map((l) => {
-        const isCurrent = selectedDay === today && nowSec >= l.startSec && nowSec < l.endSec;
-        const isNext = !hasCurrent && nextToday && nextToday.num === l.num;
-        const itemClass = [
-          "lesson-item",
-          isCurrent ? "current" : "",
-          isNext ? "next" : ""
-        ].filter(Boolean).join(" ");
-
-        const weekBadge = l.week !== "all"
-          ? `<span class="week-tag ${l.week}">${l.week}</span>`
-          : "";
-
-        return `
-          <div class="${itemClass}">
-            <div class="lesson-num">${l.num}</div>
-            <div class="lesson-time">${l.start}–${l.end}</div>
-            <div class="lesson-info">
-              <div class="lesson-name">${l.subject} ${weekBadge}</div>
-              <div class="lesson-teacher">${l.teacher}</div>
+      const contentKey = `${selectedDay}:${weekType}`;
+      if (contentKey !== lastListContentKey) {
+        lastListContentKey = contentKey;
+        lastListHighlightKey = "";
+        listEl.innerHTML = lessons.map((l) => {
+          const weekBadge = l.week !== "all"
+            ? `<span class="week-tag ${l.week}">${l.week}</span>`
+            : "";
+          return `
+            <div class="lesson-item" data-num="${l.num}">
+              <div class="lesson-num">${l.num}</div>
+              <div class="lesson-time">${l.start}–${l.end}</div>
+              <div class="lesson-info">
+                <div class="lesson-name">${l.subject} ${weekBadge}</div>
+                <div class="lesson-teacher">${l.teacher}</div>
+              </div>
+              <a class="lesson-link" href="${l.link}" target="_blank" rel="noopener noreferrer">
+                ${l.platform} ↗
+              </a>
             </div>
-            <a class="lesson-link" href="${l.link}" target="_blank" rel="noopener noreferrer">
-              ${getPlatformLabel(l.link)} ↗
-            </a>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
+
+      const highlightKey = `${currentNum}:${nextNum}`;
+      if (highlightKey !== lastListHighlightKey) {
+        lastListHighlightKey = highlightKey;
+        const items = listEl.children;
+        for (let i = 0; i < items.length; i++) {
+          const el = items[i];
+          const num = Number(el.dataset.num);
+          el.classList.toggle("current", num === currentNum);
+          el.classList.toggle("next", num === nextNum);
+        }
+      }
     }
 
     function render() {
-      renderHero();
-      renderSchedule();
+      const now = new Date();
+      // Check seasonal auto-off in memory without touching localStorage every second
+      const activeHoliday = rootEl.getAttribute("data-holiday") || "none";
+      if (activeHoliday !== "none" && cachedHolidayExpiresAt !== null && now.getTime() >= cachedHolidayExpiresAt) {
+        rootEl.setAttribute("data-holiday", "none");
+        rootEl.setAttribute("data-custom-colors", "false");
+        saveHolidayStorage("none", false);
+        updateThemeUI(getThemeState());
+        Snowfall.updateColor();
+      }
+
+      const weekType = getCurrentWeekType(now);
+      renderClockAndWeek(now, weekType);
+      renderHero(now, weekType);
+      renderSchedule(now, weekType);
     }
 
+    /* Self-aligning 1-second timer that pauses when the tab is hidden */
+    let tickTimerId = null;
+    function scheduleNextTick() {
+      if (tickTimerId !== null) clearTimeout(tickTimerId);
+      if (document.hidden) return;
+      const delay = 1000 - (Date.now() % 1000) + 10;
+      tickTimerId = setTimeout(() => {
+        tickTimerId = null;
+        if (!document.hidden) {
+          render();
+          scheduleNextTick();
+        }
+      }, delay);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      rootEl.classList.toggle("page-hidden", document.hidden);
+      Snowfall.handleVisibility();
+      if (document.hidden) {
+        if (tickTimerId !== null) {
+          clearTimeout(tickTimerId);
+          tickTimerId = null;
+        }
+      } else {
+        render();
+        scheduleNextTick();
+      }
+    });
+
     updateThemeUI(getThemeState());
+    applySnowState(getSnowEnabled());
     render();
-    setInterval(render, 1000);
+    renderLeftGarland(true);
+    scheduleNextTick();
   </script>
 </body>
 </html>
