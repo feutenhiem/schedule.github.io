@@ -127,6 +127,12 @@
       --idle-border: rgba(148, 163, 184, 0.25);
       --tag-znam-bg: rgba(168, 85, 247, 0.2);
       --tag-znam-text: #d8b4fe;
+      --bday-bg: rgba(244, 114, 182, 0.18);
+      --bday-text: #f9a8d4;
+      --bday-border: rgba(244, 114, 182, 0.38);
+      --bday-soon-bg: rgba(148, 163, 184, 0.14);
+      --bday-soon-text: #cbd5e1;
+      --bday-soon-border: rgba(148, 163, 184, 0.28);
       --snow-rgb: 255, 255, 255;
       --radius: 16px;
     }
@@ -160,6 +166,12 @@
       --idle-border: rgba(100, 116, 139, 0.25);
       --tag-znam-bg: rgba(147, 51, 234, 0.12);
       --tag-znam-text: #7e22ce;
+      --bday-bg: rgba(219, 39, 119, 0.12);
+      --bday-text: #be185d;
+      --bday-border: rgba(219, 39, 119, 0.32);
+      --bday-soon-bg: rgba(100, 116, 139, 0.1);
+      --bday-soon-text: #475569;
+      --bday-soon-border: rgba(100, 116, 139, 0.25);
       --snow-rgb: 96, 165, 250;
     }
 
@@ -1178,6 +1190,20 @@
       border-radius: 8px;
     }
 
+    .student-birthday-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bday-bg);
+      color: var(--bday-text);
+      border: 1px solid var(--bday-border);
+      line-height: 1.35;
+    }
+
     .hero-subject {
       font-size: 1.8rem;
       font-weight: 800;
@@ -1195,8 +1221,9 @@
       margin-bottom: 20px;
     }
 
-    .hero-meta span {
+    .hero-meta > span {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
@@ -1225,6 +1252,27 @@
     .teacher-soft {
       color: var(--text-soft);
       font-weight: 600;
+    }
+
+    .birthday-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bday-bg);
+      color: var(--bday-text);
+      border: 1px solid var(--bday-border);
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+
+    .birthday-badge.soon {
+      background: var(--bday-soon-bg);
+      color: var(--bday-soon-text);
+      border-color: var(--bday-soon-border);
     }
 
     .progress-wrap {
@@ -1472,6 +1520,10 @@
       font-weight: 500;
       color: var(--text-soft);
       margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     .lesson-link {
@@ -2344,6 +2396,80 @@
       kurylo: "https://meet.google.com/kwg-rsqk-nix"
     };
 
+    const TEACHER_BIRTHDAYS = {
+      "Євтушенко Д.М.": { month: 6, day: 30 },
+      "Олександренко Ю.Д.": { month: 11, day: 12 },
+      "Магніцька І.В.": { month: 7, day: 7 },
+      "Курило Р.В.": { month: 5, day: 12 },
+      "Надьон В.В.": { month: 11, day: 25 },
+      "Коротецька В.В.": { month: 12, day: 25 },
+      "Гапоненко І.В.": { month: 9, day: 7 },
+      "Бондаренко Ю.Л.": { month: 2, day: 2 },
+      "Сахно О.В.": { month: 8, day: 20 },
+      "Багмут Л.О.": { month: 8, day: 26 },
+      "Харченко В.Є.": { month: 4, day: 24 },
+      "Зощук В.М.": { month: 12, day: 3 }
+    };
+
+    const STUDENT_BIRTHDAYS = [
+      { name: "Щербина Дар'я", month: 1, day: 23 },
+      { name: "Стародубцев Тимофій", month: 9, day: 16 },
+      { name: "Сабурова Богдана", month: 3, day: 31 },
+      { name: "Онацький Денис", month: 10, day: 14 },
+      { name: "Мирний Дмитро", month: 10, day: 11 },
+      { name: "Ляшенко Марія", month: 4, day: 21 },
+      { name: "Лопата Мілана", month: 9, day: 3 },
+      { name: "Курило Денис", month: 2, day: 28 },
+      { name: "Корженко Лада", month: 5, day: 13 },
+      { name: "Дахно Иван", month: 5, day: 27 },
+      { name: "Грабко Тимур", month: 2, day: 2 },
+      { name: "Головешко Настя", month: 4, day: 19 },
+      { name: "Воронін Ваня", month: 11, day: 1 },
+      { name: "Васильєв Артем", month: 12, day: 2 },
+      { name: "Божедай Софія", month: 9, day: 1 },
+      { name: "Білецька Кира", month: 6, day: 1 },
+      { name: "Баєтул Олександр", month: 4, day: 30 },
+      { name: "Агаєв Ростислав", month: 2, day: 28 },
+      { name: "Абдула Аліна", month: 1, day: 4 }
+    ];
+
+    function getTeacherBirthdayStatus(teacher, now) {
+      const bday = TEACHER_BIRTHDAYS[teacher];
+      if (!bday) return null;
+
+      if (now.getMonth() + 1 === bday.month && now.getDate() === bday.day) {
+        return "today";
+      }
+
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      if (tomorrow.getMonth() + 1 === bday.month && tomorrow.getDate() === bday.day) {
+        return "tomorrow";
+      }
+
+      return null;
+    }
+
+    function getBirthdayBadgeHtml(teacher, now) {
+      const status = getTeacherBirthdayStatus(teacher, now);
+      if (status === "today") {
+        return `<span class="birthday-badge">🎂 Сьогодні день народження!</span>`;
+      }
+      if (status === "tomorrow") {
+        return `<span class="birthday-badge soon">🎂 Завтра день народження</span>`;
+      }
+      return "";
+    }
+
+    function getTodayStudentBirthdayHtml(now) {
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const names = STUDENT_BIRTHDAYS
+        .filter((s) => s.month === m && s.day === d)
+        .map((s) => s.name);
+      if (!names.length) return "";
+      return `<span class="student-birthday-badge">🎂 Сьогодні день народження: ${names.join(", ")}!</span>`;
+    }
+
     const SCHEDULE = {
       1: [
         { num: 1, subject: "Українська мова", teacher: "Надьон В.В.", link: LINKS.nadonMov, week: "all" },
@@ -2544,7 +2670,9 @@
 
     function renderHero(now, weekType) {
       const day = now.getDay();
+      const dateStamp = `${now.getMonth()}-${now.getDate()}`;
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const studentBdayHtml = getTodayStudentBirthdayHtml(now);
 
       if (day >= 1 && day <= 5) {
         const lessons = getDayLessons(day, weekType);
@@ -2556,7 +2684,7 @@
           const elapsed = nowSec - current.startSec;
           const remaining = current.endSec - nowSec;
           const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
-          const key = `live:${day}:${weekType}:${current.num}:${nextToday ? nextToday.num : "end"}`;
+          const key = `live:${dateStamp}:${day}:${weekType}:${current.num}:${nextToday ? nextToday.num : "end"}`;
 
           if (key !== lastHeroKey) {
             lastHeroKey = key;
@@ -2564,12 +2692,13 @@
             heroContent.innerHTML = `
               <div class="status-row">
                 <span class="badge live"><span class="dot"></span> Зараз триває • ${current.num} урок</span>
+                ${studentBdayHtml}
                 <span class="timer" id="heroTimer">Залишилось: ${formatCountdown(remaining)}</span>
               </div>
               <div class="hero-subject">${current.subject}</div>
               <div class="hero-meta">
                 <span class="hero-time">🕒 ${current.start} – ${current.end}</span>
-                <span class="hero-teacher">👩‍🏫 ${current.teacher}</span>
+                <span class="hero-teacher">👩‍🏫 ${current.teacher}${getBirthdayBadgeHtml(current.teacher, now)}</span>
                 <span>💻 ${current.platform}</span>
               </div>
               <div class="progress-wrap">
@@ -2585,7 +2714,7 @@
               </div>
               ${nextToday ? `
                 <div class="next-preview">
-                  <span>Наступний (<span class="time-highlight">${nextToday.start}</span>): <strong>${nextToday.subject}</strong> (<span class="teacher-soft">${nextToday.teacher}</span>)</span>
+                  <span>Наступний (<span class="time-highlight">${nextToday.start}</span>): <strong>${nextToday.subject}</strong> (<span class="teacher-soft">${nextToday.teacher}</span>${getBirthdayBadgeHtml(nextToday.teacher, now) ? " " + getBirthdayBadgeHtml(nextToday.teacher, now) : ""})</span>
                   <a href="${nextToday.link}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
                 </div>
               ` : `
@@ -2606,7 +2735,7 @@
         if (nextToday) {
           const isBeforeSchool = nowSec < lessons[0].startSec;
           const waitSec = nextToday.startSec - nowSec;
-          const key = `break:${day}:${weekType}:${isBeforeSchool ? 1 : 0}:${nextToday.num}`;
+          const key = `break:${dateStamp}:${day}:${weekType}:${isBeforeSchool ? 1 : 0}:${nextToday.num}`;
 
           if (key !== lastHeroKey) {
             lastHeroKey = key;
@@ -2617,13 +2746,14 @@
                   <span class="dot"></span>
                   ${isBeforeSchool ? "Уроки ще не почались" : "Зараз перерва"}
                 </span>
+                ${studentBdayHtml}
                 <span class="timer" id="heroTimer">Початок через: ${formatCountdown(waitSec)}</span>
               </div>
               <div class="hero-subject">Наступний: ${nextToday.subject}</div>
               <div class="hero-meta">
                 <span>📌 ${nextToday.num} урок</span>
                 <span class="hero-time">🕒 ${nextToday.start} – ${nextToday.end}</span>
-                <span class="hero-teacher">👩‍🏫 ${nextToday.teacher}</span>
+                <span class="hero-teacher">👩‍🏫 ${nextToday.teacher}${getBirthdayBadgeHtml(nextToday.teacher, now)}</span>
                 <span>💻 ${nextToday.platform}</span>
               </div>
               <div class="hero-actions">
@@ -2654,7 +2784,7 @@
       const futureWeekType = getCurrentWeekType(futureDate);
       const nextLessons = getDayLessons(nextDay, futureWeekType);
       const firstNext = nextLessons[0];
-      const key = `idle:${day}:${weekType}:${nextDay}:${futureWeekType}:${firstNext ? firstNext.num : "none"}`;
+      const key = `idle:${dateStamp}:${day}:${weekType}:${nextDay}:${futureWeekType}:${firstNext ? firstNext.num : "none"}`;
 
       if (key === lastHeroKey) return;
       lastHeroKey = key;
@@ -2665,6 +2795,7 @@
       heroContent.innerHTML = `
         <div class="status-row">
           <span class="badge idle">${day === 0 || day === 6 ? "Вихідний день" : "Уроки на сьогодні закінчились"}</span>
+          ${studentBdayHtml}
           <span class="timer">Тиждень: ${weekType === "чис" ? "Чисельник" : "Знаменник"}</span>
         </div>
         <div class="hero-subject">${day === 0 || day === 6 ? "Сьогодні занять немає" : "На сьогодні все!"}</div>
@@ -2679,6 +2810,7 @@
 
     function renderSchedule(now, weekType) {
       const today = now.getDay();
+      const dateStamp = `${now.getMonth()}-${now.getDate()}`;
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 
       const tabsKey = `${selectedDay}:${today}`;
@@ -2704,7 +2836,7 @@
         }
       }
 
-      const contentKey = `${selectedDay}:${weekType}`;
+      const contentKey = `${dateStamp}:${selectedDay}:${weekType}`;
       if (contentKey !== lastListContentKey) {
         lastListContentKey = contentKey;
         lastListHighlightKey = "";
@@ -2712,13 +2844,14 @@
           const weekBadge = l.week !== "all"
             ? `<span class="week-tag ${l.week}">${l.week}</span>`
             : "";
+          const bdayBadge = getBirthdayBadgeHtml(l.teacher, now);
           return `
             <div class="lesson-item" data-num="${l.num}">
               <div class="lesson-num">${l.num}</div>
               <div class="lesson-time">${l.start}–${l.end}</div>
               <div class="lesson-info">
                 <div class="lesson-name">${l.subject} ${weekBadge}</div>
-                <div class="lesson-teacher">${l.teacher}</div>
+                <div class="lesson-teacher"><span>${l.teacher}</span>${bdayBadge}</div>
               </div>
               <a class="lesson-link" href="${l.link}" target="_blank" rel="noopener noreferrer">
                 ${l.platform} ↗
