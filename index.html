@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk" data-base="dark" data-color="blue" data-tinted="false" data-holiday="new-year" data-custom-colors="false">
+<html lang="uk" data-base="dark" data-color="blue" data-tinted="false" data-holiday="new-year" data-custom-colors="false" data-shortcuts="true">
 <head>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0e1015" />
@@ -17,6 +17,7 @@
       let tinted = false;
       let holiday = "new-year";
       let customColors = false;
+      let shortcutsVisible = true;
 
       try {
         const rawV2 = localStorage.getItem("schedule_theme_v2");
@@ -36,7 +37,11 @@
             tinted = true;
           }
         }
-      
+
+        const savedShortcuts = localStorage.getItem("schedule_shortcuts_visible");
+        if (savedShortcuts !== null) {
+          shortcutsVisible = savedShortcuts === "true";
+        }
 
         const rawHoliday = localStorage.getItem("schedule_holiday_v2");
         if (rawHoliday) {
@@ -98,6 +103,7 @@
       root.setAttribute("data-tinted", String(tinted));
       root.setAttribute("data-holiday", holiday);
       root.setAttribute("data-custom-colors", String(customColors));
+      root.setAttribute("data-shortcuts", String(shortcutsVisible));
     })();
   </script>
   <style>
@@ -809,6 +815,98 @@
       gap: 12px;
     }
 
+    /* Shortcuts Bar */
+    .shortcuts-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    [data-shortcuts="false"] .shortcuts-bar {
+      display: none;
+    }
+
+    .shortcut-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-decoration: none;
+      color: var(--text);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .shortcut-card:hover {
+      background: var(--surface-2);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .shortcut-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .shortcut-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+
+    .shortcut-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .shortcut-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .shortcut-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shortcut-acc-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shortcut-arrow {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--link-color);
+      flex-shrink: 0;
+    }
+
     /* Settings Dropdown */
     .settings-menu-wrap {
       position: relative;
@@ -1069,6 +1167,115 @@
     .setting-toggle input:checked + .toggle-switch::after {
       transform: translateX(16px);
       background: var(--on-primary);
+    }
+
+    /* Hidden / Collapsible Google Account Setting */
+    .hidden-settings {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .hidden-settings summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 0;
+      transition: color 0.15s ease;
+    }
+
+    .hidden-settings summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .hidden-settings summary:hover,
+    .hidden-settings[open] summary {
+      color: var(--text-soft);
+    }
+
+    .hidden-settings-chevron {
+      font-size: 0.72rem;
+      transition: transform 0.2s ease;
+    }
+
+    .hidden-settings[open] .hidden-settings-chevron {
+      transform: rotate(180deg);
+    }
+
+    .hidden-settings-body {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .google-acc-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .google-acc-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .google-acc-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .google-acc-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .google-acc-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .google-acc-input {
+      width: 52px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 6px;
+      border-radius: 8px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .google-acc-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .google-acc-preview {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
     }
 
     /* Week Switcher */
@@ -1580,6 +1787,10 @@
       .week-switcher {
         align-items: flex-start;
       }
+      .shortcuts-bar {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
       .lesson-item {
         grid-template-columns: 32px 1fr auto;
         grid-template-rows: auto auto;
@@ -1936,7 +2147,45 @@
                 <input id="snowCheckbox" type="checkbox" onchange="setSnowEnabled(this.checked)" />
                 <span class="toggle-switch" aria-hidden="true"></span>
               </label>
+
+              <label class="setting-toggle" style="margin-top: 8px;">
+                <span class="setting-toggle-text">
+                  <span class="setting-toggle-label">🔗 Shortcuts</span>
+                  <span class="setting-toggle-sub">Show NZ.UA &amp; Classroom</span>
+                </span>
+                <input id="shortcutsCheckbox" type="checkbox" onchange="setShortcutsVisible(this.checked)" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
             </div>
+
+            <!-- Collapsible / slightly hidden Google account setting -->
+            <details class="hidden-settings">
+              <summary>
+                <span>Advanced • Google account</span>
+                <span class="hidden-settings-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="hidden-settings-body">
+                <div class="google-acc-desc">
+                  Choose which signed-in Google account index opens Classroom &amp; Google Meet (default: 0).
+                </div>
+                <div class="google-acc-row">
+                  <button class="google-acc-btn" type="button" data-acc-choice="0" onclick="setGoogleAccountIndex(0)">0</button>
+                  <button class="google-acc-btn" type="button" data-acc-choice="1" onclick="setGoogleAccountIndex(1)">1</button>
+                  <button class="google-acc-btn" type="button" data-acc-choice="2" onclick="setGoogleAccountIndex(2)">2</button>
+                  <button class="google-acc-btn" type="button" data-acc-choice="3" onclick="setGoogleAccountIndex(3)">3</button>
+                  <input
+                    id="googleAccountInput"
+                    class="google-acc-input"
+                    type="number"
+                    min="0"
+                    max="20"
+                    aria-label="Google account index"
+                    onchange="setGoogleAccountIndex(this.value)"
+                  />
+                </div>
+                <div class="google-acc-preview" id="googleAccPreview">/u/0/ • ?authuser=0</div>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -1949,6 +2198,45 @@
         </div>
       </div>
     </header>
+
+    <!-- Quick Shortcuts (NZ.UA & Classroom) -->
+    <nav class="shortcuts-bar" id="shortcutsBar" aria-label="Швидкі посилання">
+      <a class="shortcut-card" href="https://nz.ua/" target="_blank" rel="noopener noreferrer">
+        <div class="shortcut-main">
+          <span class="shortcut-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span class="shortcut-text">
+            <span class="shortcut-title">NZ.UA</span>
+            <span class="shortcut-sub">Нові знання • Щоденник</span>
+          </span>
+        </div>
+        <span class="shortcut-arrow">↗</span>
+      </a>
+
+      <a class="shortcut-card" id="classroomShortcutLink" href="https://classroom.google.com/u/0/" target="_blank" rel="noopener noreferrer">
+        <div class="shortcut-main">
+          <span class="shortcut-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </span>
+          <span class="shortcut-text">
+            <span class="shortcut-title">
+              Google Classroom
+              <span class="shortcut-acc-tag" id="classroomAccTag">u/0</span>
+            </span>
+            <span class="shortcut-sub">Завдання та матеріали</span>
+          </span>
+        </div>
+        <span class="shortcut-arrow">↗</span>
+      </a>
+    </nav>
 
     <div class="cards-stack" id="cardsStack">
       <svg class="ny-decor ny-garland-left" id="nyGarlandLeft" aria-hidden="true"></svg>
@@ -1997,6 +2285,81 @@
     try {
       cachedWeekOffset = localStorage.getItem("schedule_week_offset") === "1" ? 1 : 0;
     } catch (_) {}
+
+    let googleAccountIndex = 0;
+    try {
+      const savedAcc = localStorage.getItem("schedule_google_authuser");
+      if (savedAcc !== null) {
+        const n = parseInt(savedAcc, 10);
+        if (Number.isInteger(n) && n >= 0 && n <= 20) {
+          googleAccountIndex = n;
+        }
+      }
+    } catch (_) {}
+
+    function getClassroomUrl() {
+      return `https://classroom.google.com/u/${googleAccountIndex}/`;
+    }
+
+    function getLessonLink(url) {
+      if (!url || !url.includes("meet.google.com")) return url;
+      try {
+        const parsed = new URL(url);
+        parsed.searchParams.set("authuser", String(googleAccountIndex));
+        return parsed.toString();
+      } catch (_) {
+        const sep = url.includes("?") ? "&" : "?";
+        return `${url}${sep}authuser=${googleAccountIndex}`;
+      }
+    }
+
+    function updateGoogleAccountUI() {
+      const classroomLink = document.getElementById("classroomShortcutLink");
+      if (classroomLink) classroomLink.href = getClassroomUrl();
+
+      const classroomTag = document.getElementById("classroomAccTag");
+      if (classroomTag) classroomTag.textContent = `u/${googleAccountIndex}`;
+
+      const input = document.getElementById("googleAccountInput");
+      if (input) input.value = String(googleAccountIndex);
+
+      const preview = document.getElementById("googleAccPreview");
+      if (preview) preview.textContent = `/u/${googleAccountIndex}/ • ?authuser=${googleAccountIndex}`;
+
+      document.querySelectorAll(".google-acc-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.accChoice) === googleAccountIndex);
+      });
+    }
+
+    function setGoogleAccountIndex(val) {
+      const parsed = parseInt(val, 10);
+      const next = Number.isFinite(parsed) ? Math.max(0, Math.min(20, parsed)) : 0;
+      googleAccountIndex = next;
+      try {
+        localStorage.setItem("schedule_google_authuser", String(next));
+      } catch (_) {}
+      updateGoogleAccountUI();
+      render();
+    }
+
+    function getShortcutsVisible() {
+      return rootEl.getAttribute("data-shortcuts") !== "false";
+    }
+
+    function updateShortcutsUI() {
+      const visible = getShortcutsVisible();
+      const cb = document.getElementById("shortcutsCheckbox");
+      if (cb) cb.checked = visible;
+    }
+
+    function setShortcutsVisible(visible) {
+      const next = Boolean(visible);
+      rootEl.setAttribute("data-shortcuts", String(next));
+      try {
+        localStorage.setItem("schedule_shortcuts_visible", String(next));
+      } catch (_) {}
+      updateShortcutsUI();
+    }
 
     function getNewYearExpiryTimestamp(now = new Date()) {
       const year = (now.getMonth() === 0 && now.getDate() <= 15)
@@ -2688,10 +3051,12 @@
           const elapsed = nowSec - current.startSec;
           const remaining = current.endSec - nowSec;
           const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
-          const key = `live:${dateStamp}:${day}:${weekType}:${current.num}:${nextToday ? nextToday.num : "end"}`;
+          const key = `live:${dateStamp}:${day}:${weekType}:${googleAccountIndex}:${current.num}:${nextToday ? nextToday.num : "end"}`;
 
           if (key !== lastHeroKey) {
             lastHeroKey = key;
+            const currentHref = getLessonLink(current.link);
+            const nextHref = nextToday ? getLessonLink(nextToday.link) : "";
             heroCard.className = "hero-card live";
             heroContent.innerHTML = `
               <div class="status-row">
@@ -2709,17 +3074,17 @@
                 <div class="progress-bar" id="heroProgress" style="width: ${pct.toFixed(1)}%"></div>
               </div>
               <div class="hero-actions">
-                <a class="btn-join" href="${current.link}" target="_blank" rel="noopener noreferrer">
+                <a class="btn-join" href="${currentHref}" target="_blank" rel="noopener noreferrer">
                   Приєднатися до уроку ↗
                 </a>
-                <button class="btn-copy" type="button" onclick="copyLink('${current.link}', this)">
+                <button class="btn-copy" type="button" onclick="copyLink('${currentHref}', this)">
                   Копіювати посилання
                 </button>
               </div>
               ${nextToday ? `
                 <div class="next-preview">
                   <span>Наступний (<span class="time-highlight">${nextToday.start}</span>): <strong>${nextToday.subject}</strong> (<span class="teacher-soft">${nextToday.teacher}</span>${getBirthdayBadgeHtml(nextToday.teacher, now) ? " " + getBirthdayBadgeHtml(nextToday.teacher, now) : ""})</span>
-                  <a href="${nextToday.link}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
+                  <a href="${nextHref}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
                 </div>
               ` : `
                 <div class="next-preview">
@@ -2739,10 +3104,11 @@
         if (nextToday) {
           const isBeforeSchool = nowSec < lessons[0].startSec;
           const waitSec = nextToday.startSec - nowSec;
-          const key = `break:${dateStamp}:${day}:${weekType}:${isBeforeSchool ? 1 : 0}:${nextToday.num}`;
+          const key = `break:${dateStamp}:${day}:${weekType}:${googleAccountIndex}:${isBeforeSchool ? 1 : 0}:${nextToday.num}`;
 
           if (key !== lastHeroKey) {
             lastHeroKey = key;
+            const nextHref = getLessonLink(nextToday.link);
             heroCard.className = "hero-card break";
             heroContent.innerHTML = `
               <div class="status-row">
@@ -2761,10 +3127,10 @@
                 <span>💻 ${nextToday.platform}</span>
               </div>
               <div class="hero-actions">
-                <a class="btn-join" href="${nextToday.link}" target="_blank" rel="noopener noreferrer">
+                <a class="btn-join" href="${nextHref}" target="_blank" rel="noopener noreferrer">
                   Приєднатися до ${nextToday.num} уроку ↗
                 </a>
-                <button class="btn-copy" type="button" onclick="copyLink('${nextToday.link}', this)">
+                <button class="btn-copy" type="button" onclick="copyLink('${nextHref}', this)">
                   Копіювати посилання
                 </button>
               </div>
@@ -2788,7 +3154,7 @@
       const futureWeekType = getCurrentWeekType(futureDate);
       const nextLessons = getDayLessons(nextDay, futureWeekType);
       const firstNext = nextLessons[0];
-      const key = `idle:${dateStamp}:${day}:${weekType}:${nextDay}:${futureWeekType}:${firstNext ? firstNext.num : "none"}`;
+      const key = `idle:${dateStamp}:${day}:${weekType}:${googleAccountIndex}:${nextDay}:${futureWeekType}:${firstNext ? firstNext.num : "none"}`;
 
       if (key === lastHeroKey) return;
       lastHeroKey = key;
@@ -2806,7 +3172,7 @@
         ${firstNext ? `
           <div class="next-preview" style="border-top: none; margin-top: 6px; padding-top: 0;">
             <span>Наступний навчальний день (${DAY_NAMES[nextDay]}, ${futureWeekType}): <strong>1 урок — ${firstNext.subject}</strong> (<span class="time-highlight">${firstNext.start}</span>)</span>
-            <a href="${firstNext.link}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
+            <a href="${getLessonLink(firstNext.link)}" target="_blank" rel="noopener noreferrer">Посилання ↗</a>
           </div>
         ` : ""}
       `;
@@ -2840,7 +3206,7 @@
         }
       }
 
-      const contentKey = `${dateStamp}:${selectedDay}:${weekType}`;
+      const contentKey = `${dateStamp}:${selectedDay}:${weekType}:${googleAccountIndex}`;
       if (contentKey !== lastListContentKey) {
         lastListContentKey = contentKey;
         lastListHighlightKey = "";
@@ -2849,6 +3215,7 @@
             ? `<span class="week-tag ${l.week}">${l.week}</span>`
             : "";
           const bdayBadge = getBirthdayBadgeHtml(l.teacher, now);
+          const href = getLessonLink(l.link);
           return `
             <div class="lesson-item" data-num="${l.num}">
               <div class="lesson-num">${l.num}</div>
@@ -2857,7 +3224,7 @@
                 <div class="lesson-name">${l.subject} ${weekBadge}</div>
                 <div class="lesson-teacher"><span>${l.teacher}</span>${bdayBadge}</div>
               </div>
-              <a class="lesson-link" href="${l.link}" target="_blank" rel="noopener noreferrer">
+              <a class="lesson-link" href="${href}" target="_blank" rel="noopener noreferrer">
                 ${l.platform} ↗
               </a>
             </div>
@@ -2926,6 +3293,8 @@
     });
 
     updateThemeUI(getThemeState());
+    updateShortcutsUI();
+    updateGoogleAccountUI();
     applySnowState(getSnowEnabled());
     render();
     renderLeftGarland(true);
@@ -2936,4 +3305,4 @@
     }
   </script>
 </body>
-</html>
+</html># Title
