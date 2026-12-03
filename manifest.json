@@ -1,0 +1,25 @@
+{
+  "name": "Розклад уроків — 10-Г клас",
+  "short_name": "10-Г Розклад",
+  "description": "Розклад уроків, таймер і посилання на Zoom/Meet для 10-Г класу",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1015",
+  "theme_color": "#0e1015",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
