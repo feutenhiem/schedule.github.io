@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="uk" data-base="dark" data-color="blue" data-tinted="false" data-holiday="new-year" data-custom-colors="false">
 <head>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0e1015" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
@@ -32,7 +35,11 @@
             color = legacy;
             tinted = true;
           }
+          if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
         }
+      
 
         const rawHoliday = localStorage.getItem("schedule_holiday_v2");
         if (rawHoliday) {
